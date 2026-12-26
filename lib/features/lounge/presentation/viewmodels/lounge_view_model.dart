@@ -56,6 +56,7 @@ class LoungeViewModel extends AsyncNotifier<LoungeState> {
   Future<void> equip(ShopItem item) => _execute(EquipItem(item));
   Future<void> sendGift(String roomId, ShopItem gift, int quantity) =>
       _execute(SendGift(roomId, gift, quantity));
+  Future<void> claimWelcomePack() => _execute(const ClaimWelcomePack());
   Future<void> checkIn() => _execute(const CheckIn());
   Future<void> claimQuest(String id) => _execute(ClaimQuest(id));
   Future<void> settings({

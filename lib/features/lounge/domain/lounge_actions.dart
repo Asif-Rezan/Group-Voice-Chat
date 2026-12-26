@@ -175,11 +175,29 @@ class LoungeActions {
     final streak = s.lastCheckIn == _day(now.subtract(const Duration(days: 1)))
         ? s.checkInDays % 7 + 1
         : 1;
-    return _credit(
-      s,
-      100 * streak,
-      'Daily sign-in · day $streak',
-    ).copyWith(lastCheckIn: today, checkInDays: streak);
+    final reward = streak == 2
+        ? 1000
+        : streak == 7
+        ? 5000
+        : 0;
+    final itemId = switch (streak) {
+      1 => 'crown',
+      3 => 'bubble',
+      4 => 'wings',
+      5 => 'rainbow',
+      6 => 'phoenix',
+      _ => null,
+    };
+    final next = reward > 0
+        ? _credit(s, reward, 'Daily sign-in · day $streak')
+        : s;
+    return next.copyWith(
+      lastCheckIn: today,
+      checkInDays: streak,
+      inventory: itemId == null || s.inventory.contains(itemId)
+          ? s.inventory
+          : [...s.inventory, itemId],
+    );
   }
 
   LoungeState claimQuest(LoungeState s, String id) {
@@ -192,13 +210,23 @@ class LoungeActions {
       'post' => s.moments.any((p) => _day(p.createdAt) == _day(clock())),
       'like' =>
         s.activityData['lastLikeDate'] == _day(clock()) &&
-            s.moments.any((p) => p.liked),
-      'gift' => s.transactions.any(
-        (t) =>
-            t.amount < 0 &&
-            t.label.startsWith('Gift ·') &&
-            _day(t.time) == _day(clock()),
-      ),
+            s.moments.where((p) => p.liked).length >= 5,
+      'mic' =>
+        (int.tryParse(s.activityData['mic:${_day(clock())}'] ?? '') ?? 0) >= 15,
+      'game' =>
+        (int.tryParse(s.activityData['games:${_day(clock())}'] ?? '') ?? 0) >=
+            3,
+      'pk' => s.activityData['pkDate'] == _day(clock()),
+      'speaker' => s.activityData['speakerDate'] == _day(clock()),
+      'gift' =>
+        s.transactions
+                .where(
+                  (t) =>
+                      t.label.startsWith('Gift ·') &&
+                      _day(t.time) == _day(clock()),
+                )
+                .fold<int>(0, (total, t) => total - t.amount) >=
+            10000,
       _ => false,
     };
     if (!complete) {
@@ -208,7 +236,11 @@ class LoungeActions {
     }
     return _credit(
       s,
-      id == 'gift' ? 500 : 100,
+      id == 'gift'
+          ? 500
+          : {'mic', 'pk'}.contains(id)
+          ? 200
+          : 100,
       'Quest reward',
     ).copyWith(claimedQuests: [...s.claimedQuests, key]);
   }
@@ -223,8 +255,22 @@ class LoungeActions {
     relationshipDisplay: relationshipDisplay,
     language: language,
   );
-  LoungeState saveActivity(LoungeState s, String key, String value) =>
-      s.copyWith(activityData: {...s.activityData, key: value});
+  LoungeState saveActivity(LoungeState s, String key, String value) {
+    final data = {...s.activityData, key: value};
+    final today = _day(clock());
+    if (key == 'World Speaker') data['speakerDate'] = today;
+    if (key == 'Room PK') data['pkDate'] = today;
+    if (key == 'Local Games') {
+      data['games:$today'] =
+          '${(int.tryParse(data['games:$today'] ?? '') ?? 0) + 1}';
+    }
+    if (key == 'Mic Minute') {
+      data['mic:$today'] =
+          '${(int.tryParse(data['mic:$today'] ?? '') ?? 0) + 1}';
+    }
+    return s.copyWith(activityData: data);
+  }
+
   LoungeState subscribe(LoungeState s, String membership, int level) {
     if (!{'VIP', 'SVIP'}.contains(membership) || level < 1 || level > 6) {
       throw const AppException('Choose a valid membership tier.');
@@ -241,6 +287,16 @@ class LoungeActions {
       -cost,
       '$membership$level membership',
     ).copyWith(activityData: {...s.activityData, membership: '$level'});
+  }
+
+  LoungeState claimWelcomePack(LoungeState s) {
+    if (s.activityData['newcomer'] == 'claimed') {
+      throw const AppException('Newcomer gifts already claimed.');
+    }
+    return s.copyWith(
+      inventory: {...s.inventory, 'crown', 'wings', 'phoenix'}.toList(),
+      activityData: {...s.activityData, 'newcomer': 'claimed', 'VIP': '1'},
+    );
   }
 
   LoungeState _credit(LoungeState s, int amount, String label) => s.copyWith(

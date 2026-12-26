@@ -39,7 +39,7 @@ Dart defines are extractable build configuration. Keep private service keys on t
 ## Suggested integration stages
 
 1. Split the aggregate remote adapter internally into auth/profile, rooms, social/chat and wallet API clients. Keep typed commands so views remain unchanged.
-2. Replace the local sign-in preview with real OAuth and session expiry handling. The current local user ID is a demo identity.
+2. Replace the local sign-in preview with real OAuth and session expiry handling. The current local user ID is a demo identity. `AuthRepository` separately defines password setup/verification and recovery; replace its local adapter via `authRepositoryProvider`. The local adapter stores a salted PBKDF2 verifier and displays an expiring demo code on-device. It is not production identity verification.
 3. Fetch paginated rooms, moments and messages; introduce per-feature state/pagination as real datasets grow. The current aggregate snapshot is intentionally small and local.
 4. Connect a supported realtime voice SDK. Request mic access only when joining a microphone seat. Add server room tokens, presence, seat ownership, mute and disconnect lifecycle handling. `roomSessionProvider` currently holds simulation state; it never opens the microphone.
 5. Stream chat/presence/events and invalidate or update Riverpod state from that transport. Add cancellation and reconnection.

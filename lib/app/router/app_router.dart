@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/auth/presentation/password_views.dart';
 import '../../features/lounge/presentation/views/activity_views.dart';
 import '../../features/lounge/presentation/views/auth_views.dart';
 import '../../features/lounge/presentation/views/home_view.dart';
@@ -25,6 +26,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           path == '/' ||
           path == '/signup' ||
           path == '/account-login' ||
+          path == '/forgot-password' ||
+          path == '/feedback' ||
           path.startsWith('/info/') ||
           path == '/chat/Contact%20us' ||
           path == '/chat/Contact us';
@@ -38,6 +41,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/account-login',
         builder: (_, _) => const AccountLoginView(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (_, _) => const ForgotPasswordView(),
+      ),
+      GoRoute(path: '/security', builder: (_, _) => const SecurityView()),
+      GoRoute(
+        path: '/set-password',
+        builder: (_, _) => const PasswordSetupView(),
       ),
       GoRoute(path: '/search', builder: (_, _) => const SearchView()),
       GoRoute(path: '/create-room', builder: (_, _) => const CreateRoomView()),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/reference_art.dart';
 import '../../domain/models.dart';
 import '../viewmodels/lounge_view_model.dart';
 import '../widgets/lounge_ui.dart';
@@ -35,33 +36,15 @@ class _WalletViewState extends ConsumerState<WalletView> {
             height: 192,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFFF9E598),
-                  Color(0xFFC98816),
-                  Color(0xFFAC5900),
-                ],
+              image: const DecorationImage(
+                image: AssetImage(
+                  'assets/reference/bg_wallet_balance_card.webp',
+                ),
+                fit: BoxFit.fill,
               ),
-              border: Border.all(color: const Color(0xFFFFEBAA), width: 2),
             ),
             child: Stack(
               children: [
-                const Positioned(
-                  right: 16,
-                  top: 30,
-                  child: Opacity(
-                    opacity: .1,
-                    child: Text(
-                      'YoSo',
-                      style: TextStyle(
-                        fontSize: 78,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                ),
                 Padding(
                   padding: const EdgeInsets.all(18),
                   child: Column(
@@ -305,40 +288,10 @@ class _StoreViewState extends ConsumerState<StoreView> {
                     category = i;
                     selected = null;
                   }),
-                  child: Container(
+                  child: ReferenceArt(
+                    _storeCategoryAsset(categories[i].$2, category == i),
                     width: 54,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: category == i ? gold : const Color(0xFF999999),
-                        width: 2,
-                      ),
-                      gradient: LinearGradient(
-                        colors: category == i
-                            ? const [Color(0xFF9E0000), Color(0xFF562828)]
-                            : const [Color(0xFF4A4A4A), Color(0xFF8B8B8B)],
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          categories[i].$1,
-                          style: const TextStyle(fontSize: 22),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          categories[i].$2,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: 'serif',
-                            color: Colors.white,
-                            fontSize: 8,
-                          ),
-                        ),
-                      ],
-                    ),
+                    height: 54,
                   ),
                 ),
               ),
@@ -511,4 +464,16 @@ class _StoreViewState extends ConsumerState<StoreView> {
             ),
     );
   }
+}
+
+String _storeCategoryAsset(String category, bool selected) {
+  final suffix = selected ? 'selected' : 'unselect';
+  return switch (category) {
+    'Cars' => 'ic_store_tab_car_$suffix.webp',
+    'Frame' => 'ic_store_tab_av_frame_$suffix.webp',
+    'Relationship' => 'ic_store_tab_relationship_$suffix.png',
+    'Theme' => 'ic_store_tab_background_$suffix.webp',
+    'Bubble' => 'ic_store_tab_bubble_$suffix.webp',
+    _ => 'bg_store_room_capacity_tab_$suffix.webp',
+  };
 }

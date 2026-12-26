@@ -2,13 +2,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/widgets/reference_art.dart';
 
 const gold = Color(0xFFFFCF24);
 const orange = Color(0xFFFF9B26);
 const ink = Color(0xFF3B2C1A);
 const cream = Color(0xFFFFF7DA);
 const goldGradient = LinearGradient(
-  colors: [Color(0xFFFFC62F), Color(0xFFFFA32A), Color(0xFFFFD465)],
+  colors: [Color(0xFFFFA32A), Color(0xFFFFD465)],
 );
 
 Future<bool> perform(
@@ -46,20 +47,31 @@ class GoldButton extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.height = 48,
+    this.foreground = ink,
+    this.reverse = false,
     super.key,
   });
   final String label;
   final VoidCallback? onTap;
   final IconData? icon;
   final double height;
+  final Color foreground;
+  final bool reverse;
   @override
   Widget build(BuildContext context) => Opacity(
-    opacity: onTap == null ? .5 : 1,
+    opacity: 1,
     child: Material(
       color: Colors.transparent,
       child: Ink(
         decoration: BoxDecoration(
-          gradient: goldGradient,
+          gradient: onTap == null
+              ? null
+              : reverse
+              ? const LinearGradient(
+                  colors: [Color(0xFFFFD465), Color(0xFFFFA32A)],
+                )
+              : goldGradient,
+          color: onTap == null ? const Color(0xFFEFEFEF) : null,
           borderRadius: BorderRadius.circular(30),
         ),
         child: InkWell(
@@ -67,23 +79,31 @@ class GoldButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(30),
           child: SizedBox(
             height: height,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 22, color: ink),
-                  const SizedBox(width: 10),
-                ],
-                Flexible(
+                Center(
                   child: Text(
                     label,
-                    style: const TextStyle(
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: ink,
+                      color: onTap == null ? Colors.white : foreground,
                     ),
                   ),
                 ),
+                if (icon != null)
+                  Positioned(
+                    left: 16,
+                    child: icon == Icons.g_mobiledata_rounded
+                        ? const ReferenceArt(
+                            'ic_login_google.png',
+                            width: 24,
+                            height: 24,
+                          )
+                        : Icon(icon, size: 22, color: foreground),
+                  ),
               ],
             ),
           ),
@@ -96,7 +116,7 @@ class GoldButton extends StatelessWidget {
 class GoldBackdrop extends StatelessWidget {
   const GoldBackdrop({
     required this.child,
-    this.height = 230,
+    this.height = 200,
     this.subtle = false,
     super.key,
   });
@@ -126,7 +146,18 @@ class GoldBackdrop extends StatelessWidget {
                       ],
               ),
             ),
-            child: subtle ? null : CustomPaint(painter: FestivePainter()),
+            child: subtle
+                ? const Opacity(
+                    opacity: .14,
+                    child: ReferenceArt(
+                      'background_splash.png',
+                      fit: BoxFit.fill,
+                    ),
+                  )
+                : const ReferenceArt(
+                    'ic_main_background.png',
+                    fit: BoxFit.fill,
+                  ),
           ),
         ),
       child,
@@ -193,13 +224,16 @@ class LoungeScaffold extends StatelessWidget {
     this.actions,
     this.bottom,
     this.golden = false,
+    this.centerTitle = true,
+    this.titleSize = 17,
     super.key,
   });
   final String title;
   final Widget body;
   final List<Widget>? actions;
   final Widget? bottom;
-  final bool golden;
+  final bool golden, centerTitle;
+  final double titleSize;
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.white,
@@ -223,9 +257,11 @@ class LoungeScaffold extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 17,
+                      textAlign: centerTitle
+                          ? TextAlign.center
+                          : TextAlign.left,
+                      style: TextStyle(
+                        fontSize: titleSize,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -300,7 +336,7 @@ class EmptyState extends StatelessWidget {
           SizedBox(
             width: 170,
             height: 145,
-            child: CustomPaint(painter: EmptyBoxPainter()),
+            child: const ReferenceArt('empty_icon.png'),
           ),
           const SizedBox(height: 28),
           Text(
@@ -404,18 +440,23 @@ class MenuRow extends StatelessWidget {
     required this.onTap,
     this.emoji,
     this.trailing,
+    this.height = 56,
     super.key,
   });
   final String label;
   final String? emoji;
   final Widget? trailing;
+  final double height;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Material(
     type: MaterialType.transparency,
     child: ListTile(
+      minTileHeight: height,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      leading: emoji == null
+      leading: menuArt(label) != null
+          ? ReferenceArt(menuArt(label)!, width: 22, height: 22)
+          : emoji == null
           ? null
           : Text(emoji!, style: const TextStyle(fontSize: 22)),
       title: Text(label, style: const TextStyle(fontSize: 14)),
@@ -434,6 +475,7 @@ class OrnateBanner extends StatelessWidget {
     this.height = 110,
     this.onTap,
     this.artwork = false,
+    this.referenceAsset,
     super.key,
   });
   final String title, subtitle, emoji;
@@ -441,6 +483,7 @@ class OrnateBanner extends StatelessWidget {
   final double height;
   final VoidCallback? onTap;
   final bool artwork;
+  final String? referenceAsset;
   @override
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
@@ -454,14 +497,19 @@ class OrnateBanner extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          if (artwork)
+          if (referenceAsset != null)
+            Positioned.fill(
+              child: ReferenceArt(referenceAsset!, fit: BoxFit.fill),
+            ),
+          if (artwork && referenceAsset == null)
             Positioned.fill(
               child: Image.asset(
                 'assets/images/royal_banner.png',
                 fit: BoxFit.cover,
               ),
             ),
-          Positioned.fill(child: CustomPaint(painter: OrnatePainter())),
+          if (referenceAsset == null)
+            Positioned.fill(child: CustomPaint(painter: OrnatePainter())),
           Padding(
             padding: EdgeInsets.all(height < 80 ? 8 : 12),
             child: Row(
@@ -469,7 +517,9 @@ class OrnateBanner extends StatelessWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment: referenceAsset != null
+                        ? MainAxisAlignment.start
+                        : MainAxisAlignment.center,
                     children: [
                       Text(
                         title,
@@ -511,7 +561,7 @@ class OrnateBanner extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (!artwork)
+                if (!artwork && referenceAsset == null)
                   Text(emoji, style: TextStyle(fontSize: height * .44)),
               ],
             ),
@@ -552,3 +602,12 @@ Future<void> copyText(BuildContext context, String text) async {
   await Clipboard.setData(ClipboardData(text: text));
   if (context.mounted) toast(context, 'Copied to clipboard');
 }
+
+String? menuArt(String label) => switch (label) {
+  'Friend Relationships' => 'ic_friend_relationship.png',
+  'Daily Quests' => 'ic_daily_quests.png',
+  'Feedback' => 'ic_feedback.png',
+  'Language' => 'ic_language.png',
+  'Settings' => 'ic_settings.png',
+  _ => null,
+};

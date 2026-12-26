@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/reference_art.dart';
 import '../../domain/models.dart';
 import '../viewmodels/lounge_view_model.dart';
 import '../widgets/lounge_ui.dart';
@@ -91,6 +92,7 @@ class MeView extends ConsumerWidget {
             Expanded(
               child: OrnateBanner(
                 title: 'SVIP',
+                referenceAsset: 'bg_mine_svip.webp',
                 subtitle: 'Subscribe Now ⦿',
                 height: 140,
                 artwork: true,
@@ -103,6 +105,7 @@ class MeView extends ConsumerWidget {
                 children: [
                   OrnateBanner(
                     title: 'Family',
+                    referenceAsset: 'bg_mine_family.webp',
                     subtitle: 'A glorious group',
                     height: 66,
                     emoji: '🏰',
@@ -112,6 +115,7 @@ class MeView extends ConsumerWidget {
                   const SizedBox(height: 8),
                   OrnateBanner(
                     title: 'VIP',
+                    referenceAsset: 'bg_mine_vip.webp',
                     subtitle: 'Having esteemed privileges',
                     height: 66,
                     emoji: '👑',
@@ -143,7 +147,7 @@ class MeView extends ConsumerWidget {
                     onTap: () => context.push(item.$3),
                     child: Column(
                       children: [
-                        Text(item.$1, style: const TextStyle(fontSize: 31)),
+                        _shortcutArt(item.$2, item.$1),
                         const SizedBox(height: 7),
                         Text(item.$2, style: const TextStyle(fontSize: 12)),
                       ],
@@ -180,12 +184,14 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
     final s = ref.watch(loungeProvider).requireValue;
     return Scaffold(
       body: SafeArea(
+        top: false,
         child: ListView(
+          padding: EdgeInsets.zero,
           children: [
             Stack(
               children: [
                 Container(
-                  height: 320,
+                  height: 360,
                   width: double.infinity,
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
@@ -206,7 +212,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                   ),
                 ),
                 Positioned(
-                  top: 8,
+                  top: 30,
                   left: 8,
                   child: IconButton.filledTonal(
                     tooltip: 'Back',
@@ -215,7 +221,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                   ),
                 ),
                 Positioned(
-                  top: 8,
+                  top: 30,
                   right: 8,
                   child: IconButton.filledTonal(
                     tooltip: 'Edit profile',
@@ -257,7 +263,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${s.user.name} ${s.user.gender == 'Male' ? '♂' : '♀'} 🇧🇩',
+                      '${s.user.name} ${s.user.gender == 'Male' ? '♂' : '♀'} ${countryFlag(s.user.country)}',
                       style: const TextStyle(
                         color: Color(0xFF3486A7),
                         fontWeight: FontWeight.w800,
@@ -459,7 +465,7 @@ class EditProfileView extends ConsumerWidget {
                 ),
                 MenuRow(
                   'Birthday',
-                  trailing: Text('${u.birthday} ›'),
+                  trailing: Text('${displayBirthday(u.birthday)} ›'),
                   onTap: () async {
                     final date = await showDatePicker(
                       context: context,
@@ -481,7 +487,7 @@ class EditProfileView extends ConsumerWidget {
                 ),
                 MenuRow(
                   'Country/Region',
-                  trailing: Text('${u.country} ›'),
+                  trailing: Text('${countryCode(u.country)} ›'),
                   onTap: () async {
                     final country = await Navigator.push<String>(
                       context,
@@ -530,27 +536,79 @@ class EditProfileView extends ConsumerWidget {
     final controller = TextEditingController(text: initial);
     final value = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          maxLength: max,
-          autofocus: true,
+      builder: (context) => Dialog(
+        backgroundColor: const Color(0xFFFAFAFA),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 66),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 18),
+              child: Text(
+                title == 'UserName' ? 'Set UserName' : title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: TextField(
+                controller: controller,
+                maxLength: max,
+                autofocus: true,
+                style: const TextStyle(fontSize: 15),
+                decoration: const InputDecoration(
+                  counterText: '',
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.zero,
+                    borderSide: BorderSide(color: Color(0xFFBBBBBB)),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 22),
+            const Divider(height: 1),
+            SizedBox(
+              height: 50,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    ),
+                  ),
+                  const VerticalDivider(width: 1),
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () {
+                        if (controller.text.trim().isNotEmpty) {
+                          Navigator.pop(context, controller.text.trim());
+                        }
+                      },
+                      child: const Text(
+                        'Confirm',
+                        style: TextStyle(color: orange),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              if (controller.text.trim().isNotEmpty) {
-                Navigator.pop(context, controller.text.trim());
-              }
-            },
-            child: const Text('Save'),
-          ),
-        ],
       ),
     );
     if (value != null && context.mounted) {
@@ -569,48 +627,59 @@ class SettingsView extends ConsumerWidget {
       title: 'Settings',
       body: ListView(
         children: [
-          SwitchListTile(
-            title: const Text(
-              'Gift Ribbon Notice',
-              style: TextStyle(fontSize: 14),
-            ),
-            value: s.giftNotice,
-            activeThumbColor: orange,
-            onChanged: (v) => perform(
-              context,
-              () => ref.read(loungeProvider.notifier).settings(giftNotice: v),
-            ),
-          ),
-          MenuRow('Blacklist', onTap: () => context.push('/inbox/Blacklist')),
           MenuRow(
-            'Security',
-            onTap: () => context.push('/info/Local%20Account%20Security'),
-          ),
-          SwitchListTile(
-            title: const Text(
-              'Relationship Display',
-              style: TextStyle(fontSize: 14),
+            'Gift Ribbon Notice',
+            height: 60,
+            trailing: Transform.scale(
+              scale: .55,
+              child: Switch(
+                value: s.giftNotice,
+                activeThumbColor: Colors.white,
+                activeTrackColor: orange,
+                onChanged: (v) => perform(
+                  context,
+                  () =>
+                      ref.read(loungeProvider.notifier).settings(giftNotice: v),
+                ),
+              ),
             ),
-            value: s.relationshipDisplay,
-            activeThumbColor: orange,
-            onChanged: (v) => perform(
+            onTap: () => perform(
               context,
               () => ref
                   .read(loungeProvider.notifier)
-                  .settings(relationshipDisplay: v),
+                  .settings(giftNotice: !s.giftNotice),
             ),
           ),
           MenuRow(
+            'Blacklist',
+            height: 60,
+            onTap: () => context.push('/inbox/Blacklist'),
+          ),
+          MenuRow(
+            'Security',
+            height: 60,
+            onTap: () => context.push('/security'),
+          ),
+          MenuRow(
+            'Relationship Display',
+            height: 60,
+            onTap: () => context.push('/relationship-display'),
+          ),
+          MenuRow(
             'Invite Friends',
+            height: 60,
             onTap: () =>
                 copyText(context, 'Join my local YoSo room! ID: ${s.user.id}'),
           ),
+          const SizedBox(height: 14),
           MenuRow(
             'Policy',
+            height: 60,
             onTap: () => context.push('/info/Privacy%20Policy'),
           ),
           MenuRow(
             'Clear the cache',
+            height: 60,
             trailing: const Text(
               '0B  ›',
               style: TextStyle(color: Colors.grey, fontSize: 12),
@@ -622,22 +691,29 @@ class SettingsView extends ConsumerWidget {
           ),
           MenuRow(
             'Contact us',
+            height: 60,
             onTap: () => context.push('/chat/Contact%20us'),
           ),
-          MenuRow('About us', onTap: () => context.push('/info/About%20YoSo')),
           MenuRow(
-            'Export local summary',
+            'About us',
+            height: 60,
+            onTap: () => context.push('/info/About%20YoSo'),
+          ),
+          MenuRow(
+            'Upload log',
+            height: 60,
             onTap: () => copyText(
               context,
               'YoSo local preview\nRooms: ${s.rooms.length}\nMoments: ${s.moments.length}\nCoins: ${s.balance}',
             ),
           ),
           MenuRow(
-            'Reset local account',
+            'Delete Account',
+            height: 60,
             onTap: () async {
               final ok = await _confirm(
                 context,
-                'Reset local account?',
+                'Delete local account?',
                 'This removes the profile, posts, messages and demo wallet saved on this device.',
               );
               if (!ok || !context.mounted) return;
@@ -652,31 +728,38 @@ class SettingsView extends ConsumerWidget {
               }
             },
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 72),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: GoldButton(
-              label: 'Sign out',
-              onTap: () async {
-                final ok = await _confirm(
-                  context,
-                  'Sign out?',
-                  'Your local profile and content will remain on this device.',
-                );
-                if (!ok || !context.mounted) return;
-                final signedOut = await perform(
-                  context,
-                  () => ref.read(loungeProvider.notifier).signOut(),
-                );
-                if (signedOut && context.mounted) {
-                  ref.read(activeRoomProvider.notifier).leave();
-                  ref.read(homeTabProvider.notifier).select(0);
-                  context.go('/');
-                }
-              },
+            padding: const EdgeInsets.symmetric(horizontal: 36),
+            child: SizedBox(
+              height: 52,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFA7A7A7),
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () async {
+                  final ok = await _confirm(
+                    context,
+                    'Sign out?',
+                    'If you log out, you will not receive any notifications.',
+                  );
+                  if (!ok || !context.mounted) return;
+                  final signedOut = await perform(
+                    context,
+                    () => ref.read(loungeProvider.notifier).signOut(),
+                  );
+                  if (signedOut && context.mounted) {
+                    ref.read(activeRoomProvider.notifier).leave();
+                    ref.read(homeTabProvider.notifier).select(0);
+                    context.go('/');
+                  }
+                },
+                child: const Text('Sign out', style: TextStyle(fontSize: 17)),
+              ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 4),
         ],
       ),
     );
@@ -689,22 +772,80 @@ class SettingsView extends ConsumerWidget {
   ) async =>
       await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(title),
-          content: Text(text),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Confirm'),
-            ),
-          ],
+        builder: (context) => Dialog(
+          backgroundColor: const Color(0xFFFAFAFA),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 66),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 42,
+                ),
+                child: Text(
+                  title == 'Sign out?' ? text : '$title\n\n$text',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 14, height: 1.6),
+                ),
+              ),
+              const Divider(height: 1),
+              SizedBox(
+                height: 50,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(context, false),
+                        child: const Text(
+                          'Cancel',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      ),
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(context, true),
+                        child: const Text(
+                          'OK',
+                          style: TextStyle(color: orange),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ) ??
       false;
+}
+
+class RelationshipDisplayView extends ConsumerWidget {
+  const RelationshipDisplayView({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(loungeProvider).requireValue.relationshipDisplay;
+    return LoungeScaffold(
+      title: 'Relationship Display',
+      body: SwitchListTile(
+        title: const Text('Display relationships on profile'),
+        value: value,
+        activeThumbColor: orange,
+        onChanged: (v) => perform(
+          context,
+          () => ref
+              .read(loungeProvider.notifier)
+              .settings(relationshipDisplay: v),
+        ),
+      ),
+    );
+  }
 }
 
 class ConnectionsView extends ConsumerWidget {
@@ -741,4 +882,39 @@ class ConnectionsView extends ConsumerWidget {
             ),
     );
   }
+}
+
+Widget _shortcutArt(String label, String fallback) {
+  final file = switch (label) {
+    'Wallet' => 'ic_wallet.png',
+    'Store' => 'ic_store.png',
+    'Dress-up' => 'ic_backpack.png',
+    'Medal' => 'ic_medal.png',
+    'CP' => 'ic_mine_cp.png',
+    'Verify' => 'ic_mine_verify.png',
+    _ => null,
+  };
+  if (file != null) return ReferenceArt(file, width: 34, height: 34);
+  if (label == 'Level') {
+    return Container(
+      width: 32,
+      height: 34,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFFCC63), Color(0xFFFF9D36)],
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: const Text(
+        'LV',
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w900,
+          fontSize: 16,
+        ),
+      ),
+    );
+  }
+  return Text(fallback, style: const TextStyle(fontSize: 31));
 }

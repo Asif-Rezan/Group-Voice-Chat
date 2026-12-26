@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/brand_logo.dart';
+import '../../../../core/errors/app_exception.dart';
+import '../../../auth/presentation/auth_providers.dart';
 import '../../domain/models.dart';
 import '../viewmodels/lounge_view_model.dart';
 import '../widgets/lounge_ui.dart';
@@ -30,7 +33,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                        onPressed: () => context.push('/chat/Contact%20us'),
+                        onPressed: () => context.push('/feedback'),
                         child: const Text(
                           "Can't log in?  Contact us ›",
                           style: TextStyle(color: ink, fontSize: 12),
@@ -38,41 +41,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       ),
                     ),
                     SizedBox(height: constraints.maxHeight * .10),
-                    const Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned(
-                          left: -28,
-                          top: -12,
-                          child: Text('🪐', style: TextStyle(fontSize: 23)),
-                        ),
-                        Positioned(
-                          right: -12,
-                          top: 30,
-                          child: Text('✨', style: TextStyle(fontSize: 21)),
-                        ),
-                        Text(
-                          'YoSo',
-                          style: TextStyle(
-                            fontSize: 94,
-                            height: 1.15,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFFF5B929),
-                            fontStyle: FontStyle.italic,
-                            letterSpacing: -9,
-                          ),
-                        ),
-                        Positioned(
-                          right: 0,
-                          bottom: -15,
-                          child: Text(
-                            '〰',
-                            style: TextStyle(color: orange, fontSize: 26),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 33),
+                    const BrandLogo(size: 118),
+                    const SizedBox(height: 46),
                     const Text(
                       'WELCOME TO YOSO',
                       style: TextStyle(
@@ -81,9 +51,10 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         color: Color(0xFF514B40),
                       ),
                     ),
-                    SizedBox(height: constraints.maxHeight * .14),
+                    SizedBox(height: constraints.maxHeight * .15),
                     GoldButton(
                       label: 'Sign in with Google',
+                      foreground: Colors.white,
                       icon: Icons.g_mobiledata_rounded,
                       onTap: accepted ? () => _googleDemo(context) : null,
                     ),
@@ -108,7 +79,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       'Local preview · No Google account is connected',
                       style: TextStyle(fontSize: 11, color: Colors.grey),
                     ),
-                    SizedBox(height: constraints.maxHeight * .13),
+                    SizedBox(height: constraints.maxHeight * .25),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -315,7 +286,7 @@ class _SignupViewState extends ConsumerState<SignupView> {
                     ),
                     const SizedBox(height: 16),
                     _label('Birthday'),
-                    _picker(birthday, () async {
+                    _picker(displayBirthday(birthday), () async {
                       final date = await showDatePicker(
                         context: context,
                         initialDate: DateTime.parse(birthday),
@@ -336,7 +307,7 @@ class _SignupViewState extends ConsumerState<SignupView> {
                     _picker(
                       country.isEmpty
                           ? 'Please select your country'
-                          : '🇧🇩  $country',
+                          : '${countryFlag(country)}  $country',
                       () async {
                         final selected = await Navigator.push<String>(
                           context,
@@ -358,6 +329,7 @@ class _SignupViewState extends ConsumerState<SignupView> {
                     SizedBox(height: (c.maxHeight - 690).clamp(28, 180)),
                     GoldButton(
                       label: saving ? 'Saving…' : 'Login',
+                      reverse: true,
                       onTap: saving
                           ? null
                           : () async {
@@ -529,6 +501,8 @@ class _CountryViewState extends State<CountryView> {
                 (c) => '${c.$2} ${c.$3}'.toLowerCase().contains(query),
               ))
                 ListTile(
+                  dense: true,
+                  minTileHeight: 42,
                   leading: Text(c.$1, style: const TextStyle(fontSize: 24)),
                   title: Text(c.$2),
                   trailing: Text(c.$3),
@@ -549,64 +523,145 @@ class AccountLoginView extends ConsumerStatefulWidget {
 }
 
 class _AccountLoginViewState extends ConsumerState<AccountLoginView> {
-  final id = TextEditingController();
+  final id = TextEditingController(), password = TextEditingController();
+  bool saving = false;
   @override
   void dispose() {
     id.dispose();
+    password.dispose();
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) => LoungeScaffold(
-    title: 'Account login',
-    body: Container(
-      color: const Color(0xFFF3F3F3),
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        children: [
-          TextField(
-            controller: id,
-            decoration: const InputDecoration(
-              hintText: 'Enter local user ID',
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(30)),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'Local preview uses your saved profile. No password is required or stored.',
-            style: TextStyle(color: Colors.grey, fontSize: 12),
-          ),
-          const SizedBox(height: 52),
-          GoldButton(
-            label: 'Login',
-            onTap: () async {
-              final user = ref.read(loungeProvider).requireValue.user;
-              if (!user.registered) {
-                context.push('/signup');
-                return;
-              }
-              if (id.text.trim() != user.id) {
-                toast(context, 'Enter your saved local ID: ${user.id}');
-                return;
-              }
-              final ok = await perform(
-                context,
-                () => ref.read(loungeProvider.notifier).signIn(user),
-              );
-              if (context.mounted && ok) context.go('/');
-            },
-          ),
-          TextButton(
-            onPressed: () => context.push('/signup'),
-            child: const Text('Create a local profile'),
-          ),
-        ],
-      ),
+  InputDecoration _decoration(String hint) => InputDecoration(
+    hintText: hint,
+    hintStyle: const TextStyle(color: Color(0xFFB6B6B6), fontSize: 13),
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+    border: const OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(30)),
+      borderSide: BorderSide.none,
     ),
   );
+  @override
+  Widget build(BuildContext context) {
+    final valid =
+        id.text.trim().isNotEmpty &&
+        password.text.length >= 8 &&
+        password.text.length <= 16;
+    return LoungeScaffold(
+      title: 'Account login',
+      body: Container(
+        color: const Color(0xFFF3F3F3),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(24, 34, 24, 20),
+          children: [
+            TextField(
+              controller: id,
+              keyboardType: TextInputType.number,
+              onChanged: (_) => setState(() {}),
+              decoration: _decoration('Enter user ID'),
+            ),
+            const SizedBox(height: 24),
+            TextField(
+              controller: password,
+              obscureText: true,
+              onChanged: (_) => setState(() {}),
+              decoration: _decoration('8 to 16 characters password'),
+            ),
+            const SizedBox(height: 56),
+            SizedBox(
+              height: 48,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFFFB930),
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: const Color(0xFFA7A7A7),
+                  disabledForegroundColor: Colors.white,
+                ),
+                onPressed: !valid || saving
+                    ? null
+                    : () async {
+                        final user = ref.read(loungeProvider).requireValue.user;
+                        if (!user.registered || id.text.trim() != user.id) {
+                          toast(
+                            context,
+                            'This user ID is not registered on this device.',
+                          );
+                          return;
+                        }
+                        setState(() => saving = true);
+                        final ok = await perform(context, () async {
+                          final verified = await ref
+                              .read(authViewModelProvider.notifier)
+                              .verifyPassword(user.id, password.text);
+                          if (!verified) {
+                            throw const AppException(
+                              'Incorrect password. Please try again.',
+                            );
+                          }
+                          await ref.read(loungeProvider.notifier).signIn(user);
+                        });
+                        if (!mounted) return;
+                        setState(() => saving = false);
+                        if (ok && context.mounted) context.go('/');
+                      },
+                child: Text(
+                  saving ? 'Logging in…' : 'Login',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => context.push('/forgot-password'),
+                child: const Text(
+                  'Forgot password?',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF9F957C)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'Local demo · Set a test password from Settings → Security after creating your profile.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 11, color: Color(0xFFA7A7A7)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String countryFlag(String country) =>
+    _CountryViewState.countries
+        .where((entry) => entry.$2 == country)
+        .firstOrNull
+        ?.$1 ??
+    '🌐';
+String countryCode(String country) => switch (country) {
+  'Bangladesh' => 'BD',
+  'KSA' => 'SA',
+  'Egypt' => 'EG',
+  'Algeria' => 'DZ',
+  'Jordan' => 'JO',
+  'Pakistan' => 'PK',
+  'Morocco' => 'MA',
+  'Turkey' => 'TR',
+  'Iraq' => 'IQ',
+  'Taiwan' => 'TW',
+  'Ghana' => 'GH',
+  'Nigeria' => 'NG',
+  'Malaysia' => 'MY',
+  'Nepal' => 'NP',
+  'Netherlands' => 'NL',
+  'India' => 'IN',
+  'United States' => 'US',
+  _ => country,
+};
+String displayBirthday(String iso) {
+  final date = DateTime.tryParse(iso);
+  return date == null ? iso : '${date.year}-${date.month}-${date.day}';
 }

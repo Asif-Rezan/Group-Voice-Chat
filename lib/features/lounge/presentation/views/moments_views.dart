@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/reference_art.dart';
 import '../../domain/models.dart';
 import '../viewmodels/lounge_view_model.dart';
 import '../widgets/lounge_ui.dart';
@@ -398,7 +399,15 @@ class _MessagesViewState extends ConsumerState<MessagesView> {
                     onTap: () => context.push('/inbox/${item.$2}'),
                     child: Column(
                       children: [
-                        Text(item.$1, style: const TextStyle(fontSize: 39)),
+                        ReferenceArt(
+                          switch (item.$2) {
+                            'Moments' => 'ic_message_moment.webp',
+                            'Notice' => 'ic_message_system_notice.webp',
+                            _ => 'ic_message_friend_apply.webp',
+                          },
+                          width: 48,
+                          height: 48,
+                        ),
                         const SizedBox(height: 8),
                         Text(
                           item.$2,

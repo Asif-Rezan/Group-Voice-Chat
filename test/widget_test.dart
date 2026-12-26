@@ -10,6 +10,7 @@ import 'package:group_voice_chat/features/lounge/domain/models.dart';
 import 'package:group_voice_chat/features/lounge/presentation/views/home_view.dart';
 import 'package:group_voice_chat/features/lounge/presentation/views/room_view.dart';
 import 'package:group_voice_chat/features/lounge/presentation/views/wallet_store_views.dart';
+import 'package:group_voice_chat/features/lounge/presentation/views/reward_views.dart';
 import 'support/memory_store.dart';
 
 Future<MemoryStore> signedInStore() async {
@@ -178,6 +179,12 @@ void main() {
       '/language',
       '/feedback',
       '/settings',
+      '/relationship-display',
+      '/security',
+      '/set-password',
+      '/account-login',
+      '/forgot-password',
+      '/activity/Room%20PK',
       '/connections/Follow',
       '/inbox/Notice',
       '/info/About%20YoSo',
@@ -193,5 +200,63 @@ void main() {
       router.pop();
       await tester.pumpAndSettle();
     }
+  });
+  testWidgets('Recharge and newcomer reward overlays render on small phones', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = await signedInStore();
+    final container = ProviderContainer(
+      overrides: [keyValueStoreProvider.overrideWithValue(store)],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const VoiceChatApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('First Charge'));
+    await tester.pumpAndSettle();
+    expect(find.text('Demo · \$0.99'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip('Close offer'));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(HomeView));
+    showNewcomerPack(context);
+    await tester.pumpAndSettle();
+    expect(find.text('Take it'), findsOneWidget);
+    await tester.tap(find.text('Take it'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(loungeProvider).requireValue.inventory,
+      contains('wings'),
+    );
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Daily reward uses a compact four plus three grid', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = await signedInStore();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [keyValueStoreProvider.overrideWithValue(store)],
+        child: const VoiceChatApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    showDailyReward(tester.element(find.byType(HomeView)));
+    await tester.pumpAndSettle();
+    expect(find.text('x1000'), findsOneWidget);
+    expect(find.text('x5000'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

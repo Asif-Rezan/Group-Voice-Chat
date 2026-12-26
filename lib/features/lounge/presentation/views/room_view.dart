@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/reference_art.dart';
 import '../../domain/models.dart';
 import '../viewmodels/lounge_view_model.dart';
 import '../widgets/lounge_ui.dart';
@@ -26,10 +28,30 @@ final roomSessionProvider =
     );
 
 class RoomSessionController extends Notifier<RoomSession?> {
+  Timer? _micTimer;
   @override
-  RoomSession? build() => null;
+  RoomSession? build() {
+    ref.onDispose(() => _micTimer?.cancel());
+    return null;
+  }
+
+  void _syncTimer() {
+    _micTimer?.cancel();
+    if (state?.seat != null && state?.muted == false) {
+      _micTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+        ref
+            .read(loungeProvider.notifier)
+            .saveActivity('Mic Minute', '1')
+            .catchError((Object error, StackTrace stack) {});
+      });
+    }
+  }
+
   void enter(ChatRoom room) {
-    if (state?.room.id != room.id) state = RoomSession(room);
+    if (state?.room.id != room.id) {
+      _micTimer?.cancel();
+      state = RoomSession(room);
+    }
   }
 
   void seat(int index) {
@@ -40,6 +62,7 @@ class RoomSessionController extends Notifier<RoomSession?> {
       muted: s.muted,
       locked: s.locked,
     );
+    _syncTimer();
   }
 
   void mute() {
@@ -50,6 +73,7 @@ class RoomSessionController extends Notifier<RoomSession?> {
       muted: !s.muted,
       locked: s.locked,
     );
+    _syncTimer();
   }
 
   void lock(int index) {
@@ -62,9 +86,13 @@ class RoomSessionController extends Notifier<RoomSession?> {
       muted: s.muted,
       locked: locked,
     );
+    _syncTimer();
   }
 
-  void leave() => state = null;
+  void leave() {
+    _micTimer?.cancel();
+    state = null;
+  }
 }
 
 final activeRoomProvider = NotifierProvider<ActiveRoom, ChatRoom?>(
@@ -134,61 +162,63 @@ class _RoomViewState extends ConsumerState<RoomView> {
           body: Stack(
             children: [
               Positioned.fill(
-                child: CustomPaint(
-                  painter: GalaxyPainter(
-                    style: s.equipped['Theme'] == 'palace' ? 1 : room.style,
-                  ),
-                ),
+                child: s.equipped['Theme'] == 'palace'
+                    ? CustomPaint(painter: GalaxyPainter(style: 1))
+                    : const ReferenceArt(
+                        'bg_voice_room.webp',
+                        fit: BoxFit.cover,
+                      ),
               ),
-              Positioned(
-                top: 90,
-                left: -20,
-                right: -20,
-                child: IgnorePointer(
-                  child: Opacity(
-                    opacity: .13,
-                    child: Column(
-                      children: [
-                        const Text(
-                          'WELCOME',
-                          style: TextStyle(
-                            color: gold,
-                            fontSize: 48,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 5,
+              if (room.style == 1)
+                Positioned(
+                  top: 90,
+                  left: -20,
+                  right: -20,
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: .13,
+                      child: Column(
+                        children: [
+                          const Text(
+                            'WELCOME',
+                            style: TextStyle(
+                              color: gold,
+                              fontSize: 48,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 5,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 26),
-                        Text(
-                          room.name,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 46,
-                            fontWeight: FontWeight.w900,
+                          const SizedBox(height: 26),
+                          Text(
+                            room.name,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 46,
+                              fontWeight: FontWeight.w900,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 22),
-                        const Text(
-                          'A place to\nbelong.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 60,
-                            height: 1.2,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF75E4F6),
+                          const SizedBox(height: 22),
+                          const Text(
+                            'A place to\nbelong.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 60,
+                              height: 1.2,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF75E4F6),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 30),
-                        const Text(
-                          '✦',
-                          style: TextStyle(fontSize: 170, color: gold),
-                        ),
-                      ],
+                          const SizedBox(height: 30),
+                          const Text(
+                            '✦',
+                            style: TextStyle(fontSize: 170, color: gold),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
               SafeArea(
                 child: Column(
                   children: [
@@ -302,53 +332,11 @@ class _RoomViewState extends ConsumerState<RoomView> {
                                     : null,
                                 child: Column(
                                   children: [
-                                    Container(
-                                      width: 46,
-                                      height: 46,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: RadialGradient(
-                                          colors: session?.seat == i
-                                              ? const [
-                                                  Color(0xFFAC7E24),
-                                                  Color(0xFF5D3A8A),
-                                                ]
-                                              : const [
-                                                  Color(0xFF736785),
-                                                  Color(0xFF342B48),
-                                                ],
-                                        ),
-                                        border: Border.all(
-                                          color: session?.seat == i
-                                              ? gold
-                                              : Colors.white24,
-                                          width: 2,
-                                        ),
-                                        boxShadow: session?.seat == i
-                                            ? const [
-                                                BoxShadow(
-                                                  color: Color(0x66FFC924),
-                                                  blurRadius: 12,
-                                                ),
-                                              ]
-                                            : null,
-                                      ),
-                                      child: session?.seat == i
-                                          ? Text(
-                                              s.user.avatar,
-                                              style: const TextStyle(
-                                                fontSize: 25,
-                                              ),
-                                            )
-                                          : Icon(
-                                              session?.locked.contains(i) ==
-                                                      true
-                                                  ? Icons.lock_rounded
-                                                  : Icons.chair_outlined,
-                                              color: Colors.white54,
-                                              size: 23,
-                                            ),
+                                    _SeatBubble(
+                                      locked:
+                                          session?.locked.contains(i) == true,
+                                      selected: session?.seat == i,
+                                      avatar: s.user.avatar,
                                     ),
                                     const SizedBox(height: 8),
                                     Text(
@@ -747,6 +735,7 @@ class _RoomViewState extends ConsumerState<RoomView> {
             ('📋', 'Room info'),
             ('🔗', 'Copy link'),
             ('🎨', 'Themes'),
+            ('⚔️', 'Room PK'),
             ('🎮', 'Games'),
           ])
             GestureDetector(
@@ -757,6 +746,8 @@ class _RoomViewState extends ConsumerState<RoomView> {
                     _roomInfo(room);
                   case 'Copy link':
                     copyText(this.context, 'yoso-local://room/${room.id}');
+                  case 'Room PK':
+                    this.context.push('/activity/Room%20PK');
                   case 'Themes':
                     this.context.push('/store');
                   case 'Games':
@@ -1000,4 +991,39 @@ class GalaxyPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant GalaxyPainter oldDelegate) =>
       style != oldDelegate.style;
+}
+
+class _SeatBubble extends StatelessWidget {
+  const _SeatBubble({
+    required this.locked,
+    required this.selected,
+    required this.avatar,
+  });
+  final bool locked, selected;
+  final String avatar;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 46,
+    height: 46,
+    decoration: selected
+        ? BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: gold, width: 2),
+            boxShadow: const [
+              BoxShadow(color: Color(0x66FFCC33), blurRadius: 10),
+            ],
+          )
+        : null,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        ReferenceArt(
+          locked ? 'ic_room_locked_seat.webp' : 'ic_room_seat_unlocked.webp',
+          width: 46,
+          height: 46,
+        ),
+        if (selected) Text(avatar, style: const TextStyle(fontSize: 27)),
+      ],
+    ),
+  );
 }

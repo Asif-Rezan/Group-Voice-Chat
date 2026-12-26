@@ -158,3 +158,9 @@ class ActivateMembership extends LoungeCommand {
   LoungeState apply(LoungeActions a, LoungeState s) =>
       a.subscribe(s, membership, level);
 }
+
+class ClaimWelcomePack extends LoungeCommand {
+  const ClaimWelcomePack();
+  @override
+  LoungeState apply(LoungeActions a, LoungeState s) => a.claimWelcomePack(s);
+}

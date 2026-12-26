@@ -103,16 +103,17 @@ void main() {
       var now = DateTime(2026, 12, 26, 12);
       final actions = LoungeActions(clock: () => now);
       var state = actions.checkIn(seedState());
-      expect(state.balance, 100);
+      expect(state.balance, 0);
+      expect(state.inventory, contains('crown'));
       expect(() => actions.checkIn(state), throwsA(isA<AppException>()));
       now = now.add(const Duration(days: 1));
       state = actions.checkIn(state);
       expect(state.checkInDays, 2);
-      expect(state.balance, 300);
+      expect(state.balance, 1000);
       now = now.add(const Duration(days: 2));
       state = actions.checkIn(state);
       expect(state.checkInDays, 1);
-      expect(state.balance, 400);
+      expect(state.balance, 1000);
     },
   );
 

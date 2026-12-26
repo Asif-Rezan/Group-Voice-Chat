@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../auth/data/local_auth_repository.dart';
 import '../../../core/storage/key_value_store.dart';
 import '../domain/lounge_repository.dart';
 import '../domain/models.dart';
@@ -29,6 +30,7 @@ class LocalLoungeRepository implements LoungeRepository {
   @override
   Future<LoungeState> reset() async {
     final next = seedState();
+    await store.remove(LocalAuthRepository.storageKey);
     await save(next);
     return next;
   }

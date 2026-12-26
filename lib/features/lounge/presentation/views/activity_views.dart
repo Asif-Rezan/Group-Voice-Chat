@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/brand_logo.dart';
+import '../../../../core/widgets/reference_art.dart';
 import '../viewmodels/lounge_view_model.dart';
 import '../widgets/lounge_ui.dart';
 import 'home_view.dart';
@@ -11,180 +13,227 @@ class QuestsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(loungeProvider).requireValue;
     final today = DateTime.now().toIso8601String().substring(0, 10);
+    final mic = int.tryParse(s.activityData['mic:$today'] ?? '') ?? 0;
+    final games = int.tryParse(s.activityData['games:$today'] ?? '') ?? 0;
+    final giftTotal = s.transactions
+        .where(
+          (t) =>
+              t.label.startsWith('Gift ·') &&
+              t.time.toIso8601String().startsWith(today),
+        )
+        .fold<int>(0, (total, t) => total - t.amount);
+    final likes = s.activityData['lastLikeDate'] == today
+        ? s.moments.where((p) => p.liked).length
+        : 0;
     final tasks = [
       (
-        'visit',
+        'mic',
         '🎙️',
-        'Visit a voice room',
-        s.activityData['lastVisitDate'] == today,
-        100,
+        '15 minutes on the microphone',
+        mic.clamp(0, 15),
+        15,
+        200,
         '/',
       ),
       (
         'gift',
         '🎁',
-        'Send a gift in a room',
-        s.transactions.any(
-          (t) =>
-              t.amount < 0 &&
-              t.label.startsWith('Gift ·') &&
-              t.time.toIso8601String().startsWith(today),
-        ),
+        'Give a 10,000 gold gift',
+        giftTotal >= 10000 ? 1 : 0,
+        1,
         500,
         '/',
       ),
       (
-        'like',
-        '👍',
-        'Like a status update',
-        s.activityData['lastLikeDate'] == today &&
-            s.moments.any((p) => p.liked),
+        'game',
+        '🎮',
+        'Play a game',
+        games.clamp(0, 3),
+        3,
         100,
-        '/',
+        '/activity/Local%20Games',
       ),
+      (
+        'pk',
+        '⚔️',
+        'Participate in a room PK',
+        s.activityData['pkDate'] == today ? 1 : 0,
+        1,
+        200,
+        '/activity/Room%20PK',
+      ),
+      (
+        'speaker',
+        '📣',
+        'Send a speaker',
+        s.activityData['speakerDate'] == today ? 1 : 0,
+        1,
+        100,
+        '/activity/World%20Speaker',
+      ),
+      ('like', '👍', 'Like a status update', likes.clamp(0, 5), 5, 100, '/'),
       (
         'post',
         '🐤',
         'Post a status update',
-        s.moments.any((p) => p.createdAt.toIso8601String().startsWith(today)),
+        s.moments.any((p) => p.createdAt.toIso8601String().startsWith(today))
+            ? 1
+            : 0,
+        1,
         100,
         '/compose',
       ),
     ];
-    return LoungeScaffold(
-      title: 'Mission Center',
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF3286FF), Color(0xFFACEDFA), Color(0xFFF5FDFF)],
-          ),
-        ),
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const SizedBox(height: 12),
-            const Text(
-              'MISSION CENTER',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 31,
-                fontWeight: FontWeight.w900,
-                color: Colors.white,
-                shadows: [
-                  Shadow(color: Color(0xFF1B7BC2), offset: Offset(2, 3)),
-                ],
+    return Scaffold(
+      backgroundColor: const Color(0xFFF2FCFF),
+      body: Stack(
+        children: [
+          ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              SizedBox(
+                height: 385,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: const [
+                    ReferenceArt('bg_task_top.png', fit: BoxFit.fill),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            const SizedBox(
-              height: 145,
-              child: Center(
-                child: Text('🎁  🧑‍💻  🎈', style: TextStyle(fontSize: 55)),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xEEFFFFFF),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white),
-              ),
-              child: Column(
-                children: [
-                  const Text(
-                    '✨ Daily Quests ✨',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 18),
-                  for (final t in tasks)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 20),
-                      child: Row(
-                        children: [
-                          Avatar(t.$2, size: 46),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${t.$3} (${t.$4 ? 1 : 0}/1)',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 9),
-                                Text(
-                                  '🪙 +${t.$5}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFF7499A1),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          SizedBox(
-                            width: 70,
-                            child: FilledButton(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: const Color(0xFF6DDCED),
-                                foregroundColor: Colors.black,
-                                padding: EdgeInsets.zero,
-                              ),
-                              onPressed:
-                                  s.claimedQuests.contains('$today:${t.$1}')
-                                  ? null
-                                  : () {
-                                      if (t.$4) {
-                                        perform(
-                                          context,
-                                          () => ref
-                                              .read(loungeProvider.notifier)
-                                              .claimQuest(t.$1),
-                                          success: 'Quest reward added!',
-                                        );
-                                      } else if (t.$6 == '/') {
-                                        ref
-                                            .read(homeTabProvider.notifier)
-                                            .select(t.$1 == 'like' ? 1 : 0);
-                                        context.go('/');
-                                      } else {
-                                        context.push(t.$6);
-                                      }
-                                    },
-                              child: Text(
-                                s.claimedQuests.contains('$today:${t.$1}')
-                                    ? 'Claimed'
-                                    : t.$4
-                                    ? 'Claim'
-                                    : 'Go',
-                                style: const TextStyle(fontSize: 11),
-                              ),
-                            ),
-                          ),
-                        ],
+              Container(
+                margin: const EdgeInsets.fromLTRB(10, 12, 10, 20),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFFAFF),
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x224D9FB5), blurRadius: 16),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    const Text(
+                      '✨ Daily Quests ✨',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  GoldButton(
-                    label: 'Daily sign-in reward',
-                    onTap: () => showDailyReward(context),
-                  ),
-                ],
+                    const SizedBox(height: 24),
+                    for (final t in tasks)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: Row(
+                          children: [
+                            ReferenceArt(
+                              switch (t.$1) {
+                                'mic' => 'ic_task_on_mic.webp',
+                                'gift' => 'ic_task_gift.webp',
+                                'game' => 'ic_task_game.webp',
+                                'pk' => 'ic_task_room_pk.webp',
+                                'speaker' => 'ic_task_speak.webp',
+                                'like' => 'ic_task_post_like.webp',
+                                _ => 'ic_task_dynamic.webp',
+                              },
+                              width: 44,
+                              height: 44,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${t.$3}(${t.$4}/${t.$5})',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 9),
+                                  Text(
+                                    '🪙 +${t.$6}.0',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Color(0xFF7195A1),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            SizedBox(
+                              width: 66,
+                              height: 31,
+                              child: FilledButton(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: const Color(0xFF62D9EE),
+                                  foregroundColor: Colors.black,
+                                  padding: EdgeInsets.zero,
+                                ),
+                                onPressed:
+                                    s.claimedQuests.contains('$today:${t.$1}')
+                                    ? null
+                                    : () {
+                                        if (t.$4 >= t.$5) {
+                                          perform(
+                                            context,
+                                            () => ref
+                                                .read(loungeProvider.notifier)
+                                                .claimQuest(t.$1),
+                                            success: 'Quest reward added!',
+                                          );
+                                        } else if (t.$7 == '/') {
+                                          ref
+                                              .read(homeTabProvider.notifier)
+                                              .select(t.$1 == 'like' ? 1 : 0);
+                                          context.go('/');
+                                        } else {
+                                          context.push(t.$7);
+                                        }
+                                      },
+                                child: Text(
+                                  s.claimedQuests.contains('$today:${t.$1}')
+                                      ? 'Claimed'
+                                      : t.$4 >= t.$5
+                                      ? 'Claim'
+                                      : 'Go',
+                                  style: const TextStyle(fontSize: 11),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    GoldButton(
+                      label: 'Daily sign-in reward',
+                      onTap: () => showDailyReward(context),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Progress uses local simulated activity only.',
+                      style: TextStyle(fontSize: 10, color: Colors.grey),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Positioned(
+            top: MediaQuery.paddingOf(context).top + 6,
+            left: 6,
+            child: IconButton(
+              tooltip: 'Back',
+              onPressed: () => context.pop(),
+              icon: const Icon(
+                Icons.arrow_back_ios_new,
+                color: Colors.white,
+                size: 21,
               ),
             ),
-            const SizedBox(height: 16),
-            const Text(
-              'Local preview tasks are based on your activity on this device.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, color: Color(0xFF557C8D)),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -624,6 +673,35 @@ class _ActivityViewState extends ConsumerState<ActivityView> {
                 );
               },
             ),
+          ] else if (widget.title == 'Room PK') ...[
+            const Text(
+              'Room PK',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              '🔵  ⚔️  🔴',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 56),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Try a local team challenge preview. No live opponents or stakes are involved.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey, height: 1.5),
+            ),
+            const SizedBox(height: 25),
+            GoldButton(
+              label: 'Participate locally',
+              onTap: () => perform(
+                context,
+                () => ref
+                    .read(loungeProvider.notifier)
+                    .saveActivity('Room PK', 'Participated'),
+                success: 'Local PK participation recorded',
+              ),
+            ),
           ] else if (isGarden) ...[
             const Text(
               'Your little garden',
@@ -803,51 +881,118 @@ class FeedbackView extends ConsumerStatefulWidget {
 }
 
 class _FeedbackViewState extends ConsumerState<FeedbackView> {
-  final content = TextEditingController();
+  final content = TextEditingController(), contact = TextEditingController();
+  bool saving = false;
   @override
   void dispose() {
     content.dispose();
+    contact.dispose();
     super.dispose();
   }
 
+  Widget _field(
+    TextEditingController controller,
+    String hint,
+    int lines, {
+    int? maxLength,
+  }) => Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(8),
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFFFEDC4), Colors.white],
+      ),
+    ),
+    child: TextField(
+      controller: controller,
+      maxLines: lines,
+      maxLength: maxLength,
+      onChanged: (_) => setState(() {}),
+      style: const TextStyle(fontSize: 14),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(color: Color(0xFFAAA18D), fontSize: 14),
+        counterText: maxLength == null ? null : '${content.text.length}/200',
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFAA9865)),
+        ),
+        contentPadding: const EdgeInsets.all(18),
+      ),
+    ),
+  );
   @override
-  Widget build(BuildContext context) => LoungeScaffold(
-    title: 'Feedback',
-    body: ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        const Text(
-          'We would love to hear from you',
-          style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          controller: content,
-          maxLength: 500,
-          maxLines: 7,
-          decoration: const InputDecoration(
-            hintText: 'Tell us about your experience…',
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        children: [
+          const Text(
+            'Event Description',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
-        ),
-        const SizedBox(height: 20),
-        GoldButton(
-          label: 'Save feedback locally',
-          onTap: () async {
-            if (content.text.trim().isEmpty) {
-              toast(context, 'Please write your feedback first.');
-              return;
-            }
-            final ok = await perform(
-              context,
-              () => ref
-                  .read(loungeProvider.notifier)
-                  .sendMessage('Feedback', content.text),
-              success: 'Saved locally. Nothing was sent to a server.',
-            );
-            if (ok) content.clear();
-          },
-        ),
-      ],
+          const SizedBox(height: 12),
+          _field(
+            content,
+            'Please describe the problem you are experiencing (at least 6 characters)',
+            5,
+            maxLength: 200,
+          ),
+          const SizedBox(height: 22),
+          const Text(
+            'How to contact you',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 12),
+          _field(contact, 'Please leave your contact details', 2),
+          const SizedBox(height: 24),
+          SizedBox(
+            height: 48,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: gold,
+                foregroundColor: ink,
+                disabledBackgroundColor: const Color(0xFFDEDEDE),
+                disabledForegroundColor: Colors.white,
+              ),
+              onPressed:
+                  saving ||
+                      content.text.trim().length < 6 ||
+                      contact.text.trim().isEmpty
+                  ? null
+                  : () async {
+                      setState(() => saving = true);
+                      final ok = await perform(
+                        context,
+                        () => ref
+                            .read(loungeProvider.notifier)
+                            .sendMessage(
+                              'Feedback',
+                              '${content.text.trim()}\nContact: ${contact.text.trim()}',
+                            ),
+                        success:
+                            'Feedback saved locally. Nothing was sent to a server.',
+                      );
+                      if (mounted) {
+                        setState(() => saving = false);
+                        if (ok) {
+                          content.clear();
+                          contact.clear();
+                        }
+                      }
+                    },
+              child: Text(saving ? 'Saving…' : 'Submit'),
+            ),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'Local draft only · Your details stay on this device',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 10, color: Colors.grey),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -864,6 +1009,8 @@ class InfoView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const Center(child: BrandLogo(size: 92)),
+            const SizedBox(height: 24),
             Text(
               title,
               style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
@@ -875,7 +1022,7 @@ class InfoView extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             const Text(
-              'Profiles, rooms, posts, messages, preferences and demo coins are stored on this device. Google sign-in, microphone streaming, purchases and external messaging are not connected. No passwords are requested or stored.',
+              'Profiles, rooms, posts, messages, preferences and demo coins are stored on this device. Google sign-in, microphone streaming, purchases and external messaging are not connected. Only a salted local password verifier is stored for demo account login. Recovery codes are displayed locally.',
               style: TextStyle(height: 1.7),
             ),
             const SizedBox(height: 18),
