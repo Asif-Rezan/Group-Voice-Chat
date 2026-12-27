@@ -1,5 +1,8 @@
 import '../../../core/errors/app_exception.dart';
 import 'models.dart';
+import 'farm.dart';
+import 'community_actions.dart';
+import 'people.dart';
 
 /// Pure Dart application use cases. Inject a clock for deterministic reward tests.
 class LoungeActions {
@@ -91,6 +94,14 @@ class LoungeActions {
       s.copyWith(moments: s.moments.where((p) => p.id != id).toList());
   LoungeState sendMessage(LoungeState s, String conversation, String text) {
     if (text.trim().isEmpty) return s;
+    final person = demoPeople.where((p) => p.name == conversation).firstOrNull;
+    if (person != null && s.activityData['blocked:${person.id}'] == 'yes') {
+      throw const AppException('Unblock this profile before messaging.');
+    }
+    if (text.length > 2000) {
+      throw const AppException('Messages can contain up to 2000 characters.');
+    }
+
     return s.copyWith(
       chats: {
         ...s.chats,
@@ -104,6 +115,9 @@ class LoungeActions {
 
   LoungeState addDemoCoins(LoungeState s, int amount) {
     if (!{
+      25000,
+      50000,
+      250000,
       100000,
       500000,
       1000000,
@@ -255,6 +269,28 @@ class LoungeActions {
     relationshipDisplay: relationshipDisplay,
     language: language,
   );
+  LoungeState communityAction(
+    LoungeState s,
+    String action,
+    Map<String, String> fields,
+  ) => updateCommunity(s, action, fields, clock());
+
+  LoungeState farmAction(
+    LoungeState s,
+    String action, {
+    int plot = 0,
+    String crop = 'wheat',
+  }) {
+    final farm = FarmState.decode(s.activityData['farm.v1']);
+    final next = farm.act(action, plot: plot, crop: crop, now: clock());
+    final data = {...s.activityData, 'farm.v1': next.encode()};
+    if (action == 'harvest') {
+      final key = 'games:${_day(clock())}';
+      data[key] = '${(int.tryParse(data[key] ?? '') ?? 0) + 1}';
+    }
+    return s.copyWith(activityData: data);
+  }
+
   LoungeState saveActivity(LoungeState s, String key, String value) {
     final data = {...s.activityData, key: value};
     final today = _day(clock());
@@ -272,7 +308,7 @@ class LoungeActions {
   }
 
   LoungeState subscribe(LoungeState s, String membership, int level) {
-    if (!{'VIP', 'SVIP'}.contains(membership) || level < 1 || level > 6) {
+    if (!{'VIP', 'SVIP'}.contains(membership) || level < 1 || level > 8) {
       throw const AppException('Choose a valid membership tier.');
     }
     if (s.activityData[membership] == '$level') {

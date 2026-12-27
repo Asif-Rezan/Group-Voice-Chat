@@ -1,8 +1,20 @@
 # Group-Voice-Chat
 
-Flutter UI prototype based on the observed YoSo group voice chat flows. The focus is the yellow/gold interface, room lists, social tabs, profile cards and room interactions. All app data stays local for now. This is an independent prototype, not the original YoSo application.
+**Latest UI revision:** supplied image/video references now drive the five-tab palace/emerald/purple interface. High-resolution generated artwork replaces blurry screen crops. See [implementation and limitations](docs/reference-ui-review.md) and [artwork prompts](assets/generated/README.md). Android interaction screenshots are in `artifacts/reference-ui/`.
 
-## Progress tracker
+Flutter Android app based on observed group voice chat flows. Firebase Google and email/password authentication are connected to `group-voice-chat-9d909`. This is an independent implementation.
+
+## Current Firebase setup
+
+Default runs use real Firebase identity and per-account local preview data. Google Android OAuth and debug signing fingerprints are configured. Email signup and login were verified against Firebase with a temporary account, then deleted. The user confirmed successful Google login on the Android emulator.
+
+The prepared Cloud Functions, Firestore/Storage rules and WebRTC signaling backend are in this repository. They have not been deployed: billing is deferred. Run with `--dart-define=USE_CLOUD_BACKEND=true` only after provisioning and deploying that backend. Multi-device calling, TURN connectivity and cloud data are not available in the default local preview. No Hosting deployment is configured.
+
+Validation: 31 Flutter tests, 7 backend domain tests and 4 Firebase emulator integration tests passed. Backend tests cover authorization, room seat ownership, idempotent wallet operations and messaging access.
+
+For an explicitly offline demo, use `flutter run --dart-define=DEMO_MODE=true`. The older prototype notes below describe that demo mode.
+
+## Earlier offline prototype tracker (historical)
 
 **Current state:** runnable local prototype with Riverpod MVVM/Clean Architecture. Core flows work locally. A complete pixel-by-pixel match of every YoSo screen is **not yet certified**; remaining visual and backend work is listed below.
 
@@ -65,7 +77,7 @@ flutter pub get
 flutter run
 ```
 
-Choose **Sign in with Google → Continue with local profile** to create a local profile. This button simulates the entry flow and does not connect to Google. After sign-out, continue with the saved profile through the local Google preview, or use its local ID and configured test password on Account Login. Set a password in **Settings → Security → Set login password**. Forgot password opens a local verification-code/reset flow. Only a salted PBKDF2 verifier is saved; plaintext passwords are never stored. Recovery codes appear on-device because no email/SMS backend is connected.
+In `DEMO_MODE` only, choose **Sign in with Google → Continue with local profile** to create a local profile. This button simulates the entry flow and does not connect to Google. After sign-out, continue with the saved profile through the local Google preview, or use its local ID and configured test password on Account Login. Set a password in **Settings → Security → Set login password**. Forgot password opens a local verification-code/reset flow. Only a salted PBKDF2 verifier is saved; plaintext passwords are never stored. Recovery codes appear on-device because no email/SMS backend is connected.
 
 ## Included screens and interactions
 

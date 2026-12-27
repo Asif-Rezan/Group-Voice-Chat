@@ -1,0 +1,317 @@
+[
+  {
+    "id": "ref-frame-00",
+    "name": "Royal Peacock",
+    "price": 1000000,
+    "category": "Frame",
+    "index": 0
+  },
+  {
+    "id": "ref-frame-01",
+    "name": "Royal Crown",
+    "price": 1000000,
+    "category": "Frame",
+    "index": 1
+  },
+  {
+    "id": "ref-frame-02",
+    "name": "Top 3 Champion",
+    "price": 20000,
+    "category": "Frame",
+    "index": 2
+  },
+  {
+    "id": "ref-frame-03",
+    "name": "Moonlight Swan",
+    "price": 20000,
+    "category": "Frame",
+    "index": 3
+  },
+  {
+    "id": "ref-frame-04",
+    "name": "Blue Emperor",
+    "price": 20000,
+    "category": "Frame",
+    "index": 4
+  },
+  {
+    "id": "ref-frame-05",
+    "name": "Top 10",
+    "price": 20000,
+    "category": "Frame",
+    "index": 5
+  },
+  {
+    "id": "ref-frame-06",
+    "name": "Phoenix Fire",
+    "price": 20000,
+    "category": "Frame",
+    "index": 6
+  },
+  {
+    "id": "ref-frame-07",
+    "name": "Owner Top 10",
+    "price": 20000,
+    "category": "Frame",
+    "index": 7
+  },
+  {
+    "id": "ref-frame-08",
+    "name": "Owner Elite",
+    "price": 20000,
+    "category": "Frame",
+    "index": 8
+  },
+  {
+    "id": "ref-frame-09",
+    "name": "Silver Crown",
+    "price": 20000,
+    "category": "Frame",
+    "index": 9
+  },
+  {
+    "id": "ref-frame-10",
+    "name": "Nova Dragon",
+    "price": 20000,
+    "category": "Frame",
+    "index": 10
+  },
+  {
+    "id": "ref-frame-11",
+    "name": "Aqua Laurel",
+    "price": 20000,
+    "category": "Frame",
+    "index": 11
+  },
+  {
+    "id": "ref-frame-12",
+    "name": "Royal Motor",
+    "price": 20000,
+    "category": "Frame",
+    "index": 12
+  },
+  {
+    "id": "ref-frame-13",
+    "name": "Diamond Peacock",
+    "price": 20000,
+    "category": "Frame",
+    "index": 13
+  },
+  {
+    "id": "ref-frame-14",
+    "name": "King",
+    "price": 20000,
+    "category": "Frame",
+    "index": 14
+  },
+  {
+    "id": "ref-frame-15",
+    "name": "Emerald Wings",
+    "price": 20000,
+    "category": "Frame",
+    "index": 15
+  },
+  {
+    "id": "ref-frame-16",
+    "name": "Midnight Crown",
+    "price": 20000,
+    "category": "Frame",
+    "index": 16
+  },
+  {
+    "id": "ref-frame-17",
+    "name": "Fire",
+    "price": 20000,
+    "category": "Frame",
+    "index": 17
+  },
+  {
+    "id": "ref-frame-18",
+    "name": "Hero",
+    "price": 20000,
+    "category": "Frame",
+    "index": 18
+  },
+  {
+    "id": "ref-frame-19",
+    "name": "Violet Flame",
+    "price": 20000,
+    "category": "Frame",
+    "index": 19
+  },
+  {
+    "id": "ref-frame-20",
+    "name": "Dragon Night",
+    "price": 20000,
+    "category": "Frame",
+    "index": 20
+  },
+  {
+    "id": "ref-frame-21",
+    "name": "Rose Peacock",
+    "price": 20000,
+    "category": "Frame",
+    "index": 21
+  },
+  {
+    "id": "ref-frame-22",
+    "name": "Crystal Roses",
+    "price": 20000,
+    "category": "Frame",
+    "index": 22
+  },
+  {
+    "id": "ref-frame-23",
+    "name": "Rose Wings",
+    "price": 20000,
+    "category": "Frame",
+    "index": 23
+  },
+  {
+    "id": "ref-frame-24",
+    "name": "Ice Fire",
+    "price": 20000,
+    "category": "Frame",
+    "index": 24
+  },
+  {
+    "id": "ref-frame-25",
+    "name": "Ruby Crown",
+    "price": 20000,
+    "category": "Frame",
+    "index": 25
+  },
+  {
+    "id": "ref-frame-26",
+    "name": "VIP 5",
+    "price": 20000,
+    "category": "Frame",
+    "index": 26
+  },
+  {
+    "id": "ref-frame-27",
+    "name": "Pro Silver",
+    "price": 20000,
+    "category": "Frame",
+    "index": 27
+  },
+  {
+    "id": "ref-frame-28",
+    "name": "Pro",
+    "price": 20000,
+    "category": "Frame",
+    "index": 28
+  },
+  {
+    "id": "ref-frame-29",
+    "name": "Supreme",
+    "price": 20000,
+    "category": "Frame",
+    "index": 29
+  },
+  {
+    "id": "ref-frame-30",
+    "name": "Quantum",
+    "price": 20000,
+    "category": "Frame",
+    "index": 30
+  },
+  {
+    "id": "ref-frame-31",
+    "name": "Silver Flame",
+    "price": 20000,
+    "category": "Frame",
+    "index": 31
+  },
+  {
+    "id": "ref-frame-32",
+    "name": "Violet Wings",
+    "price": 20000,
+    "category": "Frame",
+    "index": 32
+  },
+  {
+    "id": "ref-frame-33",
+    "name": "Nova",
+    "price": 20000,
+    "category": "Frame",
+    "index": 33
+  },
+  {
+    "id": "ref-frame-34",
+    "name": "Ocean Dragon",
+    "price": 20000,
+    "category": "Frame",
+    "index": 34
+  },
+  {
+    "id": "ref-frame-35",
+    "name": "Rose Gold",
+    "price": 20000,
+    "category": "Frame",
+    "index": 35
+  },
+  {
+    "id": "ref-frame-36",
+    "name": "Ocean Peacock",
+    "price": 20000,
+    "category": "Frame",
+    "index": 36
+  },
+  {
+    "id": "ref-frame-37",
+    "name": "Blue Peacock",
+    "price": 20000,
+    "category": "Frame",
+    "index": 37
+  },
+  {
+    "id": "ref-frame-38",
+    "name": "Emerald Hero",
+    "price": 20000,
+    "category": "Frame",
+    "index": 38
+  },
+  {
+    "id": "ref-frame-39",
+    "name": "Golden Fire",
+    "price": 20000,
+    "category": "Frame",
+    "index": 39
+  },
+  {
+    "id": "ref-frame-40",
+    "name": "Silver Roses",
+    "price": 20000,
+    "category": "Frame",
+    "index": 40
+  },
+  {
+    "id": "ref-frame-41",
+    "name": "Love",
+    "price": 20000,
+    "category": "Frame",
+    "index": 41
+  },
+  {
+    "id": "ref-frame-42",
+    "name": "Ice Crystal",
+    "price": 20000,
+    "category": "Frame",
+    "index": 42
+  },
+  {
+    "id": "ref-frame-43",
+    "name": "Amethyst Crown",
+    "price": 20000,
+    "category": "Frame",
+    "index": 43
+  },
+  {
+    "id": "ref-frame-44",
+    "name": "Black Crown",
+    "price": 20000,
+    "category": "Frame",
+    "index": 44
+  }
+]

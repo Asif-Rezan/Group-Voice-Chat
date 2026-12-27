@@ -9,6 +9,7 @@ import 'auth_views.dart';
 import 'home_view.dart';
 import 'moments_views.dart';
 import 'room_view.dart';
+import '../../../../core/widgets/local_media_art.dart';
 
 class MeView extends ConsumerWidget {
   const MeView({super.key});
@@ -27,6 +28,7 @@ class MeView extends ConsumerWidget {
                 size: 78,
                 round: true,
                 framed: s.equipped.containsKey('Frame'),
+                frameId: s.equipped['Frame'],
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -205,10 +207,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                     ),
                   ),
                   child: Center(
-                    child: Text(
-                      s.user.avatar,
-                      style: const TextStyle(fontSize: 150),
-                    ),
+                    child: LocalMediaArt(s.user.avatar, fontSize: 150),
                   ),
                 ),
                 Positioned(
@@ -237,6 +236,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                     size: 82,
                     round: true,
                     framed: s.equipped.containsKey('Frame'),
+                    frameId: s.equipped['Frame'],
                   ),
                 ),
               ],
@@ -294,8 +294,12 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                     const SizedBox(height: 24),
                     if (s.relationshipDisplay)
                       OrnateBanner(
-                        title: 'Together is better',
-                        subtitle: 'Your story starts with a connection',
+                        title: s.activityData['CP'] == null
+                            ? 'Together is better'
+                            : '${s.user.name} 💗 ${s.activityData['CP']}',
+                        subtitle: s.activityData['CP'] == null
+                            ? 'Your story starts with a connection'
+                            : '${s.activityData['cp.points'] ?? '0'} intimacy',
                         emoji: '💞',
                         colors: const [Color(0xFFD88BB4), Color(0xFFF5D4E6)],
                         height: 135,
@@ -348,10 +352,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                               color: cream,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Text(
-                              p.illustration,
-                              style: const TextStyle(fontSize: 40),
-                            ),
+                            child: LocalMediaArt(p.illustration, fontSize: 40),
                           ),
                       ],
                     ),

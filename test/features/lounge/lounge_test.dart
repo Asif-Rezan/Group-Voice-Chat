@@ -83,16 +83,31 @@ void main() {
   test('Gift costs are validated and recorded atomically', () {
     final actions = LoungeActions();
     expect(
-      () => actions.sendGift(seedState(), 'room', giftItems.first, 1),
+      () => actions.sendGift(
+        seedState(),
+        'room',
+        giftItems.firstWhere((g) => g.id == 'peach'),
+        1,
+      ),
       throwsA(isA<AppException>()),
     );
     final funded = seedState().copyWith(balance: 100);
-    final sent = actions.sendGift(funded, 'room', giftItems.first, 9);
+    final sent = actions.sendGift(
+      funded,
+      'room',
+      giftItems.firstWhere((g) => g.id == 'peach'),
+      9,
+    );
     expect(sent.balance, 10);
     expect(sent.chats['room']!.single.text, contains('×9'));
     expect(sent.transactions.single.amount, -90);
     expect(
-      () => actions.sendGift(funded, 'room', giftItems.first, 0),
+      () => actions.sendGift(
+        funded,
+        'room',
+        giftItems.firstWhere((g) => g.id == 'peach'),
+        0,
+      ),
       throwsA(isA<AppException>()),
     );
   });

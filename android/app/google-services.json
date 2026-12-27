@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "626997893077",
+    "project_id": "group-voice-chat-9d909",
+    "storage_bucket": "group-voice-chat-9d909.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:626997893077:android:0f84242ef85246035f4f5c",
+        "android_client_info": {
+          "package_name": "com.example.group_voice_chat"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "626997893077-p1762k3mco6i13v34l86mul3pkv24add.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.group_voice_chat",
+            "certificate_hash": "34362990a5bcef31323931ec21309389617477b3"
+          }
+        },
+        {
+          "client_id": "626997893077-kb1v1dchm53s6j7clipee253u4u9okg9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBC2ALV1VmVsIePGYBTdGftZqlFmniyC3s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "626997893077-kb1v1dchm53s6j7clipee253u4u9okg9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

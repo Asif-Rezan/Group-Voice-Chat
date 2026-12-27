@@ -1,4 +1,9 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/firebase/firebase_runtime.dart';
+import '../../data/firebase/firebase_lounge_repository.dart';
+import '../../data/firebase/firebase_identity_local_repository.dart';
+import '../../../calling/data/firebase_room_audio.dart';
 import '../../../../core/storage/key_value_store.dart';
 import '../../data/local_lounge_repository.dart';
 import '../../domain/lounge_actions.dart';
@@ -7,12 +12,23 @@ import '../../domain/lounge_repository.dart';
 import '../../domain/models.dart';
 
 final loungeActionsProvider = Provider<LoungeActions>((ref) => LoungeActions());
-final loungeRepositoryProvider = Provider<LoungeRepository>(
-  (ref) => LocalLoungeRepository(
+final loungeRepositoryProvider = Provider<LoungeRepository>((ref) {
+  if (ref.watch(firebaseActiveProvider)) {
+    ref.watch(firebaseAuthStateProvider);
+    if (!cloudBackendActive) {
+      return FirebaseIdentityLocalRepository(ref.watch(keyValueStoreProvider));
+    }
+    final repository = FirebaseLoungeRepository();
+    ref.onDispose(() {
+      unawaited(repository.dispose());
+    });
+    return repository;
+  }
+  return LocalLoungeRepository(
     ref.watch(keyValueStoreProvider),
     actions: ref.watch(loungeActionsProvider),
-  ),
-);
+  );
+});
 final loungeProvider = AsyncNotifierProvider<LoungeViewModel, LoungeState>(
   LoungeViewModel.new,
 );
@@ -20,7 +36,29 @@ final loungeProvider = AsyncNotifierProvider<LoungeViewModel, LoungeState>(
 class LoungeViewModel extends AsyncNotifier<LoungeState> {
   Future<void> _pending = Future.value();
   @override
-  Future<LoungeState> build() => ref.watch(loungeRepositoryProvider).load();
+  Future<LoungeState> build() async {
+    final repository = ref.watch(loungeRepositoryProvider);
+    final initial = await repository.load();
+    if (repository is RealtimeLoungeRepository && ref.mounted) {
+      final subscription = repository.watch().listen(
+        (next) {
+          if (ref.mounted) state = AsyncData(next);
+        },
+        onError: (Object error, StackTrace stack) {
+          if (ref.mounted) state = AsyncError(error, stack);
+        },
+      );
+      ref.onDispose(() => unawaited(subscription.cancel()));
+    }
+    return initial;
+  }
+
+  Future<void> focusRoom(String? roomId) async {
+    final repository = ref.read(loungeRepositoryProvider);
+    if (repository is RealtimeLoungeRepository) {
+      await repository.focusRoom(roomId);
+    }
+  }
 
   // Serialize commands; publish only after persistence succeeds.
   Future<void> _run(Future<LoungeState> Function(LoungeRepository) request) {
@@ -39,7 +77,11 @@ class LoungeViewModel extends AsyncNotifier<LoungeState> {
       _run((repository) => repository.execute(command));
   Future<void> refresh() => _run((repository) => repository.load());
   Future<void> signIn(UserProfile user) => _execute(SignIn(user));
-  Future<void> signOut() => _execute(const SignOut());
+  Future<void> signOut() async {
+    if (cloudBackendActive) await ref.read(roomAudioProvider.notifier).leave();
+    await _execute(const SignOut());
+  }
+
   Future<void> updateProfile(UserProfile user) => _execute(UpdateProfile(user));
   Future<void> toggleFollow(String id) => _execute(ToggleFollow(id));
   Future<void> visit(String id) => _execute(VisitRoom(id));
@@ -72,6 +114,15 @@ class LoungeViewModel extends AsyncNotifier<LoungeState> {
   );
   Future<void> saveActivity(String key, String value) =>
       _execute(SaveActivity(key, value));
+  Future<void> farmAction(
+    String action, {
+    int plot = 0,
+    String crop = 'wheat',
+  }) => _execute(FarmAction(action, plot: plot, crop: crop));
+  Future<void> communityAction(
+    String action, [
+    Map<String, String> fields = const {},
+  ]) => _execute(CommunityAction(action, fields));
   Future<void> subscribe(String membership, int level) =>
       _execute(ActivateMembership(membership, level));
   Future<void> resetLocalAccount() => _run((repository) => repository.reset());

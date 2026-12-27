@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../../core/media/local_photo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/brand_logo.dart';
+import '../../../../core/widgets/royal_ui.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../auth/presentation/auth_providers.dart';
 import '../../domain/models.dart';
@@ -195,255 +197,385 @@ class _SignupViewState extends ConsumerState<SignupView> {
     super.dispose();
   }
 
+  bool birthdayPicked = false;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: GoldBackdrop(
-      height: 380,
-      subtle: true,
-      child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, c) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: c.maxHeight),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(28, 6, 28, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+  void initState() {
+    super.initState();
+    final user = ref.read(loungeProvider).value?.user;
+    if (user != null) {
+      country = user.country;
+      avatar = user.avatar;
+      if (user.name != 'New friend') name.text = user.name;
+    }
+  }
+
+  Future<void> _save() async {
+    if (name.text.trim().isEmpty || country.isEmpty) {
+      toast(context, 'Enter your full name and choose your country.');
+      return;
+    }
+    setState(() => saving = true);
+    final ok = await perform(
+      context,
+      () => ref
+          .read(loungeProvider.notifier)
+          .signIn(
+            UserProfile(
+              name: name.text.trim(),
+              country: country,
+              birthday: birthday,
+              gender: gender,
+              avatar: avatar,
+            ),
+          ),
+    );
+    if (mounted) {
+      setState(() => saving = false);
+      if (ok) context.go('/');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ReferenceViewport(
+    child: Scaffold(
+      backgroundColor: royalPaper,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(15, 30, 15, 30),
+          children: [
+            const Text(
+              'Hi, welcome to Live',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Improve information to match accurate friends~',
+              style: TextStyle(fontSize: 14, color: Color(0xFF6F6B71)),
+            ),
+            const SizedBox(height: 36),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Profile Photo', style: TextStyle(fontSize: 14)),
+                ),
+                GestureDetector(
+                  onTap: () async {
+                    final result = await chooseAvatar(context);
+                    if (result != null) setState(() => avatar = result);
+                  },
+                  child: SizedBox(
+                    width: 46,
+                    height: 50,
+                    child: Stack(
                       children: [
-                        GestureDetector(
-                          onTap: () async {
-                            final result = await chooseAvatar(context);
-                            if (result != null) setState(() => avatar = result);
-                          },
-                          child: Avatar(avatar, size: 94, round: true),
-                        ),
-                        const Spacer(),
-                        IconButton(
-                          onPressed: () => context.pop(),
-                          icon: const Icon(Icons.close),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 42),
-                    _label('Gender'),
-                    Row(
-                      children: [
-                        for (final g in ['Male', 'Female'])
-                          Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                right: g == 'Male' ? 12 : 0,
-                              ),
-                              child: ChoiceChip(
-                                showCheckmark: false,
-                                selected: gender == g,
-                                selectedColor: g == 'Male'
-                                    ? const Color(0xFF6AABF5)
-                                    : const Color(0xFFFF93BE),
-                                backgroundColor: const Color(0xFFF1F1F1),
-                                side: BorderSide.none,
-                                shape: const StadiumBorder(),
-                                label: SizedBox(
-                                  width: double.infinity,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        g == 'Male' ? Icons.male : Icons.female,
-                                        color: gender == g
-                                            ? Colors.white
-                                            : Colors.pinkAccent,
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Text(
-                                        g,
-                                        style: TextStyle(
-                                          color: gender == g
-                                              ? Colors.white
-                                              : ink,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ],
+                        avatar == '🧑'
+                            ? CircleAvatar(
+                                radius: 23,
+                                backgroundColor: const Color(0xFF967568),
+                                child: Text(
+                                  name.text.isEmpty
+                                      ? 'U'
+                                      : name.text.characters.first
+                                            .toUpperCase(),
+                                  style: const TextStyle(
+                                    fontSize: 26,
+                                    color: Colors.white,
                                   ),
                                 ),
-                                onSelected: (_) => setState(() => gender = g),
-                              ),
+                              )
+                            : Avatar(avatar, size: 46, round: true),
+                        const Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: CircleAvatar(
+                            radius: 10,
+                            backgroundColor: Color(0xFFFFC82C),
+                            child: Icon(
+                              Icons.camera_alt_outlined,
+                              color: Colors.white,
+                              size: 12,
                             ),
                           ),
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 14),
-                    _label('Nick name'),
-                    TextField(
-                      controller: name,
-                      maxLength: 24,
-                      decoration: _field(
-                        'Enter your nickname',
-                      ).copyWith(counterText: ''),
-                    ),
-                    const SizedBox(height: 16),
-                    _label('Birthday'),
-                    _picker(displayBirthday(birthday), () async {
-                      final date = await showDatePicker(
-                        context: context,
-                        initialDate: DateTime.parse(birthday),
-                        firstDate: DateTime(1920),
-                        lastDate: DateTime.now(),
-                      );
-                      if (date != null) {
-                        setState(
-                          () => birthday = date.toIso8601String().substring(
-                            0,
-                            10,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: name,
+              maxLength: 24,
+              decoration: const InputDecoration(
+                labelText: 'Full name',
+                counterText: '',
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
+                border: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFEDE6ED)),
+                ),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFEDE6ED)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            InkWell(
+              onTap: () async {
+                final selected = await Navigator.push<String>(
+                  context,
+                  MaterialPageRoute(builder: (_) => const CountryView()),
+                );
+                if (selected != null) setState(() => country = selected);
+              },
+              child: Container(
+                height: 62,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
+                ),
+                color: const Color(0xFFFCF6FC),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Select country',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF8C818C),
+                            ),
                           ),
-                        );
-                      }
-                    }),
-                    const SizedBox(height: 16),
-                    _label('countries/region'),
-                    _picker(
-                      country.isEmpty
-                          ? 'Please select your country'
-                          : '${countryFlag(country)}  $country',
-                      () async {
-                        final selected = await Navigator.push<String>(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const CountryView(),
+                          const SizedBox(height: 5),
+                          Text(
+                            country.isEmpty ? 'Select country' : country,
+                            style: const TextStyle(fontSize: 14),
                           ),
-                        );
-                        if (selected != null) {
-                          setState(() => country = selected);
-                        }
-                      },
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                    _label('Invite Code'),
-                    TextField(
-                      controller: invite,
-                      decoration: _field('Please enter text (optional)'),
-                    ),
-                    SizedBox(height: (c.maxHeight - 690).clamp(28, 180)),
-                    GoldButton(
-                      label: saving ? 'Saving…' : 'Login',
-                      reverse: true,
-                      onTap: saving
-                          ? null
-                          : () async {
-                              if (name.text.trim().isEmpty || country.isEmpty) {
-                                toast(
-                                  context,
-                                  'Enter a nickname and choose your country.',
-                                );
-                                return;
-                              }
-                              setState(() => saving = true);
-                              final ok = await perform(
-                                context,
-                                () => ref
-                                    .read(loungeProvider.notifier)
-                                    .signIn(
-                                      UserProfile(
-                                        name: name.text.trim(),
-                                        country: country,
-                                        birthday: birthday,
-                                        gender: gender,
-                                        avatar: avatar,
-                                      ),
-                                    ),
-                              );
-                              if (mounted) {
-                                setState(() => saving = false);
-                                if (ok && context.mounted) context.go('/');
-                              }
-                            },
-                    ),
+                    const Icon(Icons.keyboard_arrow_down, size: 22),
                   ],
                 ),
               ),
             ),
-          ),
-        ),
-      ),
-    ),
-  );
-  Widget _label(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Text(
-      text,
-      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-    ),
-  );
-  InputDecoration _field(String hint) => InputDecoration(
-    hintText: hint,
-    filled: true,
-    fillColor: const Color(0xFFF1F1F1),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 25, vertical: 15),
-    border: const OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(30)),
-      borderSide: BorderSide.none,
-    ),
-  );
-  Widget _picker(String text, VoidCallback onTap) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(30),
-    child: Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 25),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF1F1F1),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            const SizedBox(height: 14),
+            InkWell(
+              onTap: () async {
+                final date = await showDatePicker(
+                  context: context,
+                  initialDate: DateTime.parse(birthday),
+                  firstDate: DateTime(1920),
+                  lastDate: DateTime.now(),
+                );
+                if (date != null) {
+                  setState(() {
+                    birthday = date.toIso8601String().substring(0, 10);
+                    birthdayPicked = true;
+                  });
+                }
+              },
+              child: Container(
+                height: 65,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                alignment: Alignment.centerLeft,
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: Color(0xFFE9E1E9))),
+                ),
+                child: Text(
+                  birthdayPicked
+                      ? displayBirthday(birthday)
+                      : 'Your date of birth',
+                  style: const TextStyle(fontSize: 15),
+                ),
+              ),
             ),
-          ),
-          const Icon(Icons.arrow_drop_down, color: Colors.grey),
-        ],
+            const SizedBox(height: 26),
+            const Text('Gender', style: TextStyle(fontSize: 14)),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                for (final g in ['Male', 'Female'])
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: g == 'Male' ? 8 : 0),
+                      child: GestureDetector(
+                        onTap: () => setState(() => gender = g),
+                        child: Container(
+                          height: 50,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(9),
+                            gradient: LinearGradient(
+                              colors: gender == g
+                                  ? (g == 'Male'
+                                        ? const [
+                                            Color(0xFF36B8E9),
+                                            Color(0xFF55D8E7),
+                                          ]
+                                        : const [
+                                            Color(0xFFF99BCC),
+                                            Color(0xFFF273B6),
+                                          ])
+                                  : const [
+                                      Color(0xFFF4EDF6),
+                                      Color(0xFFF4EDF6),
+                                    ],
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                g == 'Male' ? Icons.male : Icons.female,
+                                size: 20,
+                                color: g == 'Male'
+                                    ? const Color(0xFF328ED5)
+                                    : const Color(0xFFD65394),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  g,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: gender == g
+                                        ? Colors.white
+                                        : const Color(0xFF655567),
+                                  ),
+                                ),
+                              ),
+                              CircleAvatar(
+                                radius: 15,
+                                backgroundColor: Colors.white54,
+                                child: Icon(
+                                  g == 'Male' ? Icons.person : Icons.face_3,
+                                  size: 23,
+                                  color: g == 'Male'
+                                      ? const Color(0xFF3479AD)
+                                      : const Color(0xFF8C7A95),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            TextField(
+              controller: invite,
+              decoration: const InputDecoration(
+                labelText: 'Referral code (optional)',
+                prefixIcon: Icon(
+                  Icons.card_giftcard_outlined,
+                  color: Color(0xFFAB51BA),
+                  size: 21,
+                ),
+                filled: true,
+                fillColor: Color(0xFFFCF6FC),
+                border: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFECE2EC)),
+                ),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFECE2EC)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 40),
+            Center(
+              child: SizedBox(
+                width: 200,
+                height: 48,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFF4219A), Color(0xFFBA26F2)],
+                    ),
+                    border: Border.all(
+                      color: const Color(0xFF8B6D8C),
+                      width: 2,
+                    ),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(28),
+                    onTap: saving ? null : _save,
+                    child: Center(
+                      child: Text(
+                        saving ? 'Saving…' : 'Submit',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );
 }
 
-Future<String?> chooseAvatar(BuildContext context) =>
-    showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Wrap(
-          spacing: 18,
-          runSpacing: 18,
-          children: [
-            for (final emoji in [
-              '🧑',
-              '👩',
-              '👨',
-              '👸',
-              '🤴',
-              '🦋',
-              '🌸',
-              '🎧',
-              '🦁',
-              '🐼',
-              '🌙',
-              '👑',
-            ])
-              GestureDetector(
-                onTap: () => Navigator.pop(context, emoji),
-                child: Avatar(emoji, round: true),
-              ),
-          ],
-        ),
+Future<String?> chooseAvatar(BuildContext context) async {
+  final selection = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => Padding(
+      padding: const EdgeInsets.all(24),
+      child: Wrap(
+        spacing: 18,
+        runSpacing: 18,
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: TextButton.icon(
+              onPressed: () => Navigator.pop(context, '__gallery__'),
+              icon: const Icon(Icons.photo_library_outlined),
+              label: const Text('Choose photo from device'),
+            ),
+          ),
+          for (final emoji in [
+            '🧑',
+            '👩',
+            '👨',
+            '👸',
+            '🤴',
+            '🦋',
+            '🌸',
+            '🎧',
+            '🦁',
+            '🐼',
+            '🌙',
+            '👑',
+          ])
+            GestureDetector(
+              onTap: () => Navigator.pop(context, emoji),
+              child: Avatar(emoji, round: true),
+            ),
+        ],
       ),
-    );
+    ),
+  );
+  if (selection != '__gallery__') return selection;
+  try {
+    return await pickLocalPhoto();
+  } catch (error) {
+    if (context.mounted) toast(context, error.toString());
+    return null;
+  }
+}
 
 class CountryView extends StatefulWidget {
   const CountryView({super.key});

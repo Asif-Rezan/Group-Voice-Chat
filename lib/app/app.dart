@@ -14,7 +14,7 @@ class VoiceChatApp extends ConsumerWidget {
     fontSizeResolver: (size, instance) =>
         size * instance.scaleWidth.clamp(.85, 1.2),
     builder: (context, child) => MaterialApp.router(
-      title: 'YoSo · Local Preview',
+      title: 'Group Voice Chat',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: ref.watch(appRouterProvider),

@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signedIn(){return request.auth!=null;}
+  function self(uid){return signedIn()&&request.auth.uid==uid;}
+  function member(roomId,uid){return exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(uid))&&get(/databases/$(database)/documents/rooms/$(roomId)/members/$(uid)).data.expiresAt>request.time;}
+  function channelMember(id){return signedIn()&&request.auth.uid in get(/databases/$(database)/documents/channels/$(id)).data.members;}
+  match /profiles/{uid}{allow read:if signedIn();allow write:if false;}
+  match /accounts/{uid}{allow read:if self(uid);allow write:if false;match /{document=**}{allow read,write:if false;}}
+  match /moments/{id}{allow read:if signedIn();allow write:if false;}
+  match /families/{id}{allow read:if signedIn();allow write:if false;}
+  match /applications/{id}{allow read:if signedIn()&&resource.data.uid==request.auth.uid;allow write:if false;}
+  match /channels/{id}{
+   allow read:if signedIn()&&request.auth.uid in resource.data.members;allow write:if false;
+   match /messages/{messageId}{allow read:if channelMember(id);allow write:if false;}
+  }
+  match /rooms/{roomId}{
+   allow read:if signedIn();allow write:if false;
+   match /members/{uid}{allow read:if signedIn();allow write:if false;}
+   match /messages/{id}{allow read:if signedIn()&&member(roomId,request.auth.uid);allow write:if false;}
+   match /signals/{signalId}{
+    function participant(){return signedIn()&&member(roomId,request.auth.uid)&&(resource.data.caller==request.auth.uid||resource.data.callee==request.auth.uid);}
+    allow read:if participant();
+    allow create:if signedIn()&&member(roomId,request.auth.uid)&&request.resource.data.keys().hasOnly(['caller','callee','offer','answer','createdAt','ended'])&&request.resource.data.caller==request.auth.uid&&request.resource.data.callee!=request.auth.uid&&member(roomId,request.resource.data.callee)&&get(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid)).data.seat!=null&&request.resource.data.offer is map&&request.resource.data.offer.sdp is string&&request.resource.data.offer.sdp.size()<50000&&request.resource.data.offer.type=='offer'&&request.resource.data.ended==false&&request.resource.data.createdAt==request.time;
+    allow update:if participant()&&request.resource.data.caller==resource.data.caller&&request.resource.data.callee==resource.data.callee&&request.resource.data.createdAt==resource.data.createdAt&&((request.auth.uid==resource.data.callee&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer'])&&request.resource.data.answer.type=='answer'&&request.resource.data.answer.sdp is string&&request.resource.data.answer.sdp.size()<50000)||(request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ended'])&&request.resource.data.ended==true));
+    allow delete:if participant();
+    match /{side}/{candidateId}{
+     function parent(){return get(/databases/$(database)/documents/rooms/$(roomId)/signals/$(signalId)).data;}
+     function party(){return signedIn()&&member(roomId,request.auth.uid)&&(request.auth.uid==parent().caller||request.auth.uid==parent().callee);}
+     allow read:if party();
+     allow create:if party()&&((side=='callerCandidates'&&request.auth.uid==parent().caller)||(side=='calleeCandidates'&&request.auth.uid==parent().callee))&&request.resource.data.keys().hasOnly(['candidate','sdpMid','sdpMLineIndex'])&&request.resource.data.candidate is string&&request.resource.data.candidate.size()<4096;
+     allow update,delete:if false;
+    }
+   }
+  }
+  match /feedback/{id}{allow read,write:if false;}
+  match /reports/{id}{allow read,write:if false;}
+  match /{document=**}{allow read,write:if false;}
+ }
+}

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/widgets/reference_art.dart';
+import '../../../../core/widgets/local_media_art.dart';
+import '../../../../core/widgets/royal_ui.dart';
 
 const gold = Color(0xFFFFCF24);
 const orange = Color(0xFFFF9B26);
@@ -124,45 +126,8 @@ class GoldBackdrop extends StatelessWidget {
   final double height;
   final bool subtle;
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      if (height > 0)
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: height,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: subtle
-                    ? const [Color(0xFFFFF3D5), Color(0xFFFFFAED), Colors.white]
-                    : const [
-                        Color(0xFFFFDF48),
-                        Color(0xFFFFF1B0),
-                        Colors.white,
-                      ],
-              ),
-            ),
-            child: subtle
-                ? const Opacity(
-                    opacity: .14,
-                    child: ReferenceArt(
-                      'background_splash.png',
-                      fit: BoxFit.fill,
-                    ),
-                  )
-                : const ReferenceArt(
-                    'ic_main_background.png',
-                    fit: BoxFit.fill,
-                  ),
-          ),
-        ),
-      child,
-    ],
-  );
+  Widget build(BuildContext context) =>
+      RoyalBackdrop(headerHeight: height, child: child);
 }
 
 class FestivePainter extends CustomPainter {
@@ -289,31 +254,46 @@ class Avatar extends StatelessWidget {
     this.color = const Color(0xFFFFE5A1),
     this.round = false,
     this.framed = false,
+    this.frameId,
     super.key,
   });
   final String emoji;
   final double size;
   final Color color;
   final bool round, framed;
+  final String? frameId;
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [color, Color.lerp(color, Colors.white, .75)!],
+  Widget build(BuildContext context) {
+    final base = Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [color, Color.lerp(color, Colors.white, .75)!],
+        ),
+        borderRadius: BorderRadius.circular(round ? size : 8),
+        border: Border.all(color: Colors.white.withValues(alpha: .8), width: 1),
       ),
-      borderRadius: BorderRadius.circular(round ? size : 8),
-      border: Border.all(
-        color: framed ? gold : Colors.white.withValues(alpha: .8),
-        width: framed ? 4 : 2,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(round ? size : 8),
+        child: LocalMediaArt(emoji, fontSize: size * .48),
       ),
-    ),
-    child: Text(emoji, style: TextStyle(fontSize: size * .48)),
-  );
+    );
+    return framed || frameId != null
+        ? AnimatedFrame(
+            index:
+                int.tryParse(
+                  (frameId ?? 'ref-frame-01').replaceFirst('ref-frame-', ''),
+                ) ??
+                1,
+            size: size,
+            child: base,
+          )
+        : base;
+  }
 }
 
 class EmptyState extends StatelessWidget {

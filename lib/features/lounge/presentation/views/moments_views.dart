@@ -5,6 +5,9 @@ import '../../../../core/widgets/reference_art.dart';
 import '../../domain/models.dart';
 import '../viewmodels/lounge_view_model.dart';
 import '../widgets/lounge_ui.dart';
+import 'people_views.dart';
+import 'auth_views.dart' show chooseAvatar;
+import '../../../../core/widgets/local_media_art.dart';
 
 class MomentsView extends ConsumerStatefulWidget {
   const MomentsView({super.key});
@@ -120,10 +123,7 @@ class MomentCard extends ConsumerWidget {
               ),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(
-              moment.illustration,
-              style: const TextStyle(fontSize: 75),
-            ),
+            child: LocalMediaArt(moment.illustration, fontSize: 75),
           ),
         ],
         const SizedBox(height: 14),
@@ -256,47 +256,8 @@ class _ComposeViewState extends ConsumerState<ComposeView> {
             alignment: Alignment.centerLeft,
             child: GestureDetector(
               onTap: () async {
-                final choice = await showModalBottomSheet<String>(
-                  context: context,
-                  showDragHandle: true,
-                  builder: (context) => Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Choose a local illustration',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        Wrap(
-                          spacing: 16,
-                          runSpacing: 16,
-                          children: [
-                            for (final e in [
-                              '🌅',
-                              '🌸',
-                              '🌴',
-                              '☕',
-                              '🎉',
-                              '💖',
-                              '🦋',
-                              '🌈',
-                            ])
-                              GestureDetector(
-                                onTap: () => Navigator.pop(context, e),
-                                child: Avatar(e, size: 65),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                );
+                final choice = await chooseAvatar(context);
+                if (!mounted) return;
                 if (choice != null) setState(() => illustration = choice);
               },
               child: Container(
@@ -317,18 +278,13 @@ class _ComposeViewState extends ConsumerState<ComposeView> {
                         color: Color(0xFFA68C44),
                         size: 36,
                       )
-                    : Center(
-                        child: Text(
-                          illustration,
-                          style: const TextStyle(fontSize: 54),
-                        ),
-                      ),
+                    : Center(child: LocalMediaArt(illustration, fontSize: 54)),
               ),
             ),
           ),
           const SizedBox(height: 12),
           const Text(
-            'Pictures use local illustrations in this preview.',
+            'Photos and illustrations are saved on this device.',
             style: TextStyle(fontSize: 11, color: Colors.grey),
           ),
         ],
@@ -454,28 +410,7 @@ class _MessagesViewState extends ConsumerState<MessagesView> {
                   ),
           ),
         ] else
-          Expanded(
-            child: s.followedRooms.isEmpty
-                ? const EmptyState(
-                    label: 'No friends yet. Follow a room to connect.',
-                  )
-                : ListView(
-                    children: [
-                      for (final r in s.rooms.where(
-                        (r) => s.followedRooms.contains(r.id),
-                      ))
-                        ListTile(
-                          leading: Avatar(r.avatar, size: 46, round: true),
-                          title: Text(r.name),
-                          subtitle: const Text('Following'),
-                          trailing: const Icon(Icons.chat_bubble_outline),
-                          onTap: () => context.push(
-                            '/chat/${Uri.encodeComponent(r.name)}',
-                          ),
-                        ),
-                    ],
-                  ),
-          ),
+          const Expanded(child: FriendsList()),
       ],
     );
   }

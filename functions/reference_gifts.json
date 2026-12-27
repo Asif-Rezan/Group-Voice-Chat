@@ -1,0 +1,212 @@
+[
+  {
+    "id": "ref-normal-00",
+    "name": "Twin White Dove",
+    "emoji": "🕊️",
+    "price": 50000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-01",
+    "name": "Starry Night Sky",
+    "emoji": "🌌",
+    "price": 50000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-02",
+    "name": "Spotlit Romance",
+    "emoji": "💞",
+    "price": 50000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-03",
+    "name": "Spooky Pumpkin",
+    "emoji": "🎃",
+    "price": 5000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-04",
+    "name": "Spooky Haunted",
+    "emoji": "👻",
+    "price": 5000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-05",
+    "name": "Sparkling Paris",
+    "emoji": "🗼",
+    "price": 5000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-06",
+    "name": "Sparkling Diamond",
+    "emoji": "💎",
+    "price": 5000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-07",
+    "name": "Royal King Emblem",
+    "emoji": "👑",
+    "price": 5000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-08",
+    "name": "Palace Gazing Love",
+    "emoji": "🏰",
+    "price": 5000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-09",
+    "name": "Bouquet Love",
+    "emoji": "💐",
+    "price": 1000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-10",
+    "name": "Golden Treasure Cave",
+    "emoji": "🪙",
+    "price": 1000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-11",
+    "name": "Flaming Ship",
+    "emoji": "⛵",
+    "price": 1000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-12",
+    "name": "Treasure Chest Burst",
+    "emoji": "🎁",
+    "price": 1000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-13",
+    "name": "Floating Balloons Night",
+    "emoji": "🎈",
+    "price": 1000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-14",
+    "name": "Royal Couple",
+    "emoji": "💑",
+    "price": 50000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-15",
+    "name": "Wedding Couple",
+    "emoji": "💍",
+    "price": 50000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-16",
+    "name": "Bengali Golden Folk",
+    "emoji": "✨",
+    "price": 50000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-17",
+    "name": "Ocean Couple Dream",
+    "emoji": "🌊",
+    "price": 5000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-18",
+    "name": "Valentine Red",
+    "emoji": "🌹",
+    "price": 1000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-19",
+    "name": "Crystal Golden Tree",
+    "emoji": "🌳",
+    "price": 1000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-20",
+    "name": "Golden Coins",
+    "emoji": "🪙",
+    "price": 1000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-normal-21",
+    "name": "Fireworks Floral",
+    "emoji": "🎆",
+    "price": 1000,
+    "category": "Normal"
+  },
+  {
+    "id": "ref-lucky-00",
+    "name": "001 Ruby Crown",
+    "emoji": "👑",
+    "price": 10,
+    "category": "Lucky"
+  },
+  {
+    "id": "ref-lucky-01",
+    "name": "002 Winged Heart",
+    "emoji": "💖",
+    "price": 10,
+    "category": "Lucky"
+  },
+  {
+    "id": "ref-lucky-02",
+    "name": "003 Emerald",
+    "emoji": "🪄",
+    "price": 10,
+    "category": "Lucky"
+  },
+  {
+    "id": "ref-lucky-03",
+    "name": "004 Sapphire",
+    "emoji": "💎",
+    "price": 10,
+    "category": "Lucky"
+  },
+  {
+    "id": "ref-lucky-04",
+    "name": "005 Velvet Throne",
+    "emoji": "🪑",
+    "price": 10,
+    "category": "Lucky"
+  },
+  {
+    "id": "ref-lucky-05",
+    "name": "006 Imperial Orb",
+    "emoji": "🔮",
+    "price": 20,
+    "category": "Lucky"
+  },
+  {
+    "id": "ref-lucky-06",
+    "name": "007 Sun Brooch",
+    "emoji": "☀️",
+    "price": 20,
+    "category": "Lucky"
+  },
+  {
+    "id": "ref-lucky-07",
+    "name": "008 Royal Cape",
+    "emoji": "👘",
+    "price": 20,
+    "category": "Lucky"
+  }
+]

@@ -2,16 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/widgets/bottom_nav_glyph.dart';
 import '../../../../core/widgets/reference_art.dart';
 import '../../domain/models.dart';
 import '../viewmodels/lounge_view_model.dart';
 import '../widgets/lounge_ui.dart';
 import 'auth_views.dart';
-import 'moments_views.dart';
-import 'profile_views.dart';
-import 'room_view.dart';
+import 'royal_home_views.dart';
 import 'reward_views.dart';
+import '../../../../core/firebase/firebase_runtime.dart';
+import '../../../identity/presentation/firebase_auth_views.dart';
 
 class AuthGate extends ConsumerWidget {
   const AuthGate({super.key});
@@ -68,7 +67,13 @@ class AuthGate extends ConsumerWidget {
             ),
           ),
         ),
-        data: (state) => state.signedIn ? const HomeView() : const LoginView(),
+        data: (state) {
+          if (firebaseActive) {
+            if (!state.signedIn) return const FirebaseLoginView();
+            if (!state.user.registered) return const SignupView();
+          }
+          return state.signedIn ? const HomeView() : const LoginView();
+        },
       );
 }
 
@@ -88,105 +93,10 @@ class HomeView extends ConsumerStatefulWidget {
 
 class _HomeViewState extends ConsumerState<HomeView> {
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final s = ref.read(loungeProvider).value;
-      if (mounted &&
-          s != null &&
-          s.lastCheckIn != DateTime.now().toIso8601String().substring(0, 10)) {
-        showDailyReward(context);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final index = ref.watch(homeTabProvider);
-    final activeRoom = ref.watch(activeRoomProvider);
-    return Scaffold(
-      body: GoldBackdrop(
-        child: SafeArea(
-          bottom: false,
-          child: IndexedStack(
-            index: index,
-            children: const [
-              RoomHomeView(),
-              MomentsView(),
-              MessagesView(),
-              MeView(),
-            ],
-          ),
-        ),
-      ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (activeRoom != null)
-            Material(
-              color: cream,
-              child: ListTile(
-                dense: true,
-                leading: Avatar(activeRoom.avatar, size: 36),
-                title: Text(
-                  activeRoom.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                subtitle: const Text(
-                  'Room minimized · Local preview',
-                  style: TextStyle(fontSize: 10),
-                ),
-                trailing: IconButton(
-                  tooltip: 'Leave room',
-                  onPressed: () =>
-                      ref.read(activeRoomProvider.notifier).leave(),
-                  icon: const Icon(Icons.close),
-                ),
-                onTap: () => context.push('/room/${activeRoom.id}'),
-              ),
-            ),
-          SafeArea(
-            top: false,
-            child: Container(
-              height: 52,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                boxShadow: [BoxShadow(color: Color(0x08000000), blurRadius: 8)],
-              ),
-              child: Row(
-                children: [
-                  for (var i = 0; i < 4; i++)
-                    Expanded(
-                      child: InkWell(
-                        onTap: () =>
-                            ref.read(homeTabProvider.notifier).select(i),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            BottomNavGlyph(index: i, selected: index == i),
-                            const SizedBox(height: 5),
-                            Text(
-                              ['Room', 'Moments', 'Message', 'Me'][i],
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: index == i
-                                    ? Colors.black
-                                    : const Color(0xFFBFC2C8),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => RoyalHomeShell(
+    index: ref.watch(homeTabProvider),
+    onTab: (index) => ref.read(homeTabProvider.notifier).select(index),
+  );
 }
 
 class RoomHomeView extends ConsumerStatefulWidget {

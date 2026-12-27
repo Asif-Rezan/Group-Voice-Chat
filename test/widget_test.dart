@@ -8,8 +8,9 @@ import 'package:group_voice_chat/core/storage/key_value_store.dart';
 import 'package:group_voice_chat/features/lounge/data/local_lounge_repository.dart';
 import 'package:group_voice_chat/features/lounge/domain/models.dart';
 import 'package:group_voice_chat/features/lounge/presentation/views/home_view.dart';
+import 'package:group_voice_chat/features/lounge/presentation/views/auth_views.dart';
 import 'package:group_voice_chat/features/lounge/presentation/views/room_view.dart';
-import 'package:group_voice_chat/features/lounge/presentation/views/wallet_store_views.dart';
+import 'package:group_voice_chat/features/lounge/presentation/views/royal_wallet_view.dart';
 import 'package:group_voice_chat/features/lounge/presentation/views/reward_views.dart';
 import 'support/memory_store.dart';
 
@@ -25,6 +26,14 @@ Future<MemoryStore> signedInStore() async {
   return store;
 }
 
+Future<void> pumpUi(WidgetTester tester) async {
+  // The supplied reference includes repeating glows; wait for navigation rather
+  // than waiting for every animation to stop.
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 450));
+  await tester.pump(const Duration(milliseconds: 50));
+}
+
 void main() {
   testWidgets('Login opens explicit local Google preview and signup', (
     tester,
@@ -35,15 +44,26 @@ void main() {
         child: const VoiceChatApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('WELCOME TO YOSO'), findsOneWidget);
     await tester.tap(find.text('Sign in with Google'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('Continue with local profile'), findsOneWidget);
     await tester.tap(find.text('Continue with local profile'));
-    await tester.pumpAndSettle();
-    expect(find.text('Gender'), findsOneWidget);
-    expect(find.text('countries/region'), findsOneWidget);
+    await pumpUi(tester);
+    expect(find.text('Select country'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Male'),
+      150,
+      scrollable: find
+          .descendant(
+            of: find.byType(SignupView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('Male'), findsOneWidget);
+    expect(find.text('Female'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -66,12 +86,12 @@ void main() {
           child: const VoiceChatApp(),
         ),
       );
-      await tester.pumpAndSettle();
-      expect(find.text('Party'), findsOneWidget);
-      expect(find.text('rempmX'), findsOneWidget);
-      for (var i = 1; i < 4; i++) {
+      await pumpUi(tester);
+      expect(find.text('Popular'), findsWidgets);
+      expect(find.text('rempmX'), findsWidgets);
+      for (var i = 1; i < 5; i++) {
         container.read(homeTabProvider.notifier).select(i);
-        await tester.pumpAndSettle();
+        await pumpUi(tester);
         expect(tester.takeException(), isNull);
       }
       expect(find.text('Test friend'), findsOneWidget);
@@ -92,19 +112,46 @@ void main() {
         child: const VoiceChatApp(),
       ),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('rempmX'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
+    await tester.tap(find.bySemanticsLabel('Top 2: rempmX'));
+    await pumpUi(tester);
     expect(find.byType(RoomView), findsOneWidget);
-    await tester.tap(find.text('no.2'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.text('2'));
+    await pumpUi(tester);
     expect(container.read(roomSessionProvider)!.seat, 1);
-    await tester.tap(find.byTooltip('Follow room'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.text('rempmX'));
+    await pumpUi(tester);
+    await tester.tap(find.byKey(const ValueKey('follow-room')));
+    await pumpUi(tester);
+    container.read(appRouterProvider).pop();
+    await pumpUi(tester);
     expect(container.read(roomSessionProvider)!.room.id, '20016024');
     await tester.tap(find.text('🎁').last);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.byType(GiftPanel), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Headphone room uses host plus eight heart seats', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        keyValueStoreProvider.overrideWithValue(await signedInStore()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const VoiceChatApp(),
+      ),
+    );
+    await pumpUi(tester);
+    container.read(appRouterProvider).push('/room/20010001');
+    await pumpUi(tester);
+    expect(find.text('HOST'), findsOneWidget);
+    expect(find.text('10'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -122,18 +169,17 @@ void main() {
         child: const VoiceChatApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     container.read(appRouterProvider).push('/wallet');
-    await tester.pumpAndSettle();
-    expect(find.byType(WalletView), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Add Demo Coins'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.text('Add Demo Coins'));
-    await tester.pumpAndSettle();
-    expect(container.read(loungeProvider).requireValue.balance, 100000);
+    await pumpUi(tester);
+    expect(find.byType(RoyalWalletView), findsOneWidget);
+    await tester.ensureVisible(find.text('25000'));
+    await pumpUi(tester);
+    await tester.tap(find.text('25000'));
+    await pumpUi(tester);
+    await tester.tap(find.text('Add preview coins'));
+    await pumpUi(tester);
+    expect(container.read(loungeProvider).requireValue.balance, 25000);
     expect(tester.takeException(), isNull);
   });
   testWidgets('Every secondary screen renders on a small phone', (
@@ -154,7 +200,7 @@ void main() {
         child: const VoiceChatApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     final router = container.read(appRouterProvider);
     for (final path in [
       '/create-room',
@@ -171,6 +217,19 @@ void main() {
       '/level',
       '/membership/VIP',
       '/membership/SVIP',
+      '/family/create',
+      '/family/details',
+      '/validation/Host%20Center',
+      '/validation/Agency%20Center',
+      '/validation/Admin%20Center',
+      '/validation/Be%20host',
+      '/validation/Be%20agency',
+      '/validation/Invite%20message',
+      '/game/Dice',
+      '/game/Triple%20Dice',
+      '/game/Rock%20Paper%20Scissors',
+      '/game/Turntable',
+      '/game/Fruit',
       '/activity/Family',
       '/activity/CP',
       '/activity/Verify',
@@ -191,14 +250,14 @@ void main() {
       '/chat/Contact%20us',
     ]) {
       router.push(path);
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
       expect(
         tester.takeException(),
         isNull,
         reason: 'Screen $path should render without errors',
       );
       router.pop();
-      await tester.pumpAndSettle();
+      await pumpUi(tester);
     }
   });
   testWidgets('Recharge and newcomer reward overlays render on small phones', (
@@ -219,19 +278,19 @@ void main() {
         child: const VoiceChatApp(),
       ),
     );
-    await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('First Charge'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
+    showRechargeOffer(tester.element(find.byType(HomeView)));
+    await pumpUi(tester);
     expect(find.text('Demo · \$0.99'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.byTooltip('Close offer'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     final context = tester.element(find.byType(HomeView));
     showNewcomerPack(context);
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('Take it'), findsOneWidget);
     await tester.tap(find.text('Take it'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(
       container.read(loungeProvider).requireValue.inventory,
       contains('wings'),
@@ -252,9 +311,9 @@ void main() {
         child: const VoiceChatApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     showDailyReward(tester.element(find.byType(HomeView)));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.text('x1000'), findsOneWidget);
     expect(find.text('x5000'), findsOneWidget);
     expect(tester.takeException(), isNull);

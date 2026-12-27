@@ -164,3 +164,21 @@ class ClaimWelcomePack extends LoungeCommand {
   @override
   LoungeState apply(LoungeActions a, LoungeState s) => a.claimWelcomePack(s);
 }
+
+class FarmAction extends LoungeCommand {
+  const FarmAction(this.action, {this.plot = 0, this.crop = 'wheat'});
+  final String action, crop;
+  final int plot;
+  @override
+  LoungeState apply(LoungeActions a, LoungeState s) =>
+      a.farmAction(s, action, plot: plot, crop: crop);
+}
+
+class CommunityAction extends LoungeCommand {
+  const CommunityAction(this.action, this.fields);
+  final String action;
+  final Map<String, String> fields;
+  @override
+  LoungeState apply(LoungeActions a, LoungeState s) =>
+      a.communityAction(s, action, fields);
+}

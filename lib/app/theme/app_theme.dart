@@ -9,7 +9,7 @@ abstract final class AppTheme {
       primary: const Color(0xFFD99C26),
       surface: Colors.white,
     ),
-    scaffoldBackgroundColor: Colors.white,
+    scaffoldBackgroundColor: const Color(0xFFFFFAFF),
     fontFamily: 'Roboto',
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,

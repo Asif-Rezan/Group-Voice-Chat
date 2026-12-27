@@ -6,6 +6,9 @@ import '../../../../core/widgets/reference_art.dart';
 import '../viewmodels/lounge_view_model.dart';
 import '../widgets/lounge_ui.dart';
 import 'home_view.dart';
+import 'farm_view.dart';
+import 'community_views.dart';
+import 'game_views.dart';
 
 class QuestsView extends ConsumerWidget {
   const QuestsView({super.key});
@@ -566,6 +569,21 @@ class _ActivityViewState extends ConsumerState<ActivityView> {
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(loungeProvider).requireValue;
+    switch (widget.title) {
+      case 'YoSo Garden':
+      case 'Farm':
+        return const FarmView();
+      case 'Local Games':
+        return const GameCenterView();
+      case 'Family':
+        return const FamilyView();
+      case 'CP':
+        return const CpCenterView();
+      case 'Verify':
+        return const ValidationCenterView();
+      case 'Room PK':
+        return const RoomPkView();
+    }
     final saved = s.activityData[widget.title];
     final isFamily = widget.title == 'Family',
         isCP = widget.title == 'CP',
